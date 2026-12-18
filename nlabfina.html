@@ -1,0 +1,3847 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neuro Lab</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================= ЭКРАН 1: NEURO LAB (НОВАЯ ОБЛОЖКА 8.8) ================= */
+  #neuro-screen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, #171a24 0%, #0b0d13 55%, #06070b 100%);
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 100;
+    transition: opacity .55s ease, transform .55s ease;
+  }
+  #neuro-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(139, 38, 168, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139, 38, 168, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 50% 50%, #000 25%, transparent 75%);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 25%, transparent 75%);
+    pointer-events: none;
+  }
+  #neuro-screen.fade-out {
+    opacity: 0;
+    transform: scale(0.97);
+    pointer-events: none;
+  }
+  #neuro-screen.shaking {
+    animation: screenShake 0.28s ease-out;
+  }
+  @keyframes screenShake {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-4px, 2px); }
+    30% { transform: translate(4px, -3px); }
+    45% { transform: translate(-3px, -2px); }
+    60% { transform: translate(3px, 2px); }
+    75% { transform: translate(-2px, 1px); }
+  }
+
+  #fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  /* ===== КОЛОНКИ ОТЗЫВОВ ===== */
+  .reviews-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.1s ease;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 86%, transparent 100%);
+  }
+  .reviews-bg.show { opacity: 1; }
+  .reviews-bg.paused .reviews-track { animation-play-state: paused; }
+  .reviews-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 46% 58% at 50% 50%, rgba(7, 9, 14, 0.88) 0%, rgba(7, 9, 14, 0.5) 55%, transparent 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .reviews-col {
+    position: absolute;
+    top: -8%;
+    bottom: -8%;
+    width: 345px;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .reviews-col.col-left { left: 1.6%; }
+  .reviews-col.col-right { right: 1.6%; }
+
+  .reviews-track {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 16px 0;
+    animation: scrollUp 85s linear infinite;
+    will-change: transform;
+  }
+  .col-right .reviews-track { animation: scrollDown 90s linear infinite; }
+
+  @keyframes scrollUp { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
+  @keyframes scrollDown { 0% { transform: translateY(-50%); } 100% { transform: translateY(0); } }
+
+  .review-card {
+    position: relative;
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(8, 12, 22, 0.97));
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-left: 3px solid #38bdf8;
+    border-radius: 14px;
+    padding: 14px 16px 15px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    text-align: left;
+  }
+  .review-card:nth-child(3n+1) { border-left-color: #38bdf8; }
+  .review-card:nth-child(3n+2) { border-left-color: #c084fc; }
+  .review-card:nth-child(3n) { border-left-color: #22d3ee; }
+
+  .rc-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .rc-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    flex-shrink: 0;
+  }
+  .review-card:nth-child(3n+2) .rc-avatar {
+    background: linear-gradient(135deg, #c084fc, #8b26a8);
+    box-shadow: 0 0 12px rgba(192, 132, 252, 0.35);
+  }
+  .review-card:nth-child(3n) .rc-avatar {
+    background: linear-gradient(135deg, #22d3ee, #0284c7);
+  }
+  .rc-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: 0.2px;
+    line-height: 1.2;
+  }
+  .rc-stars {
+    margin-left: auto;
+    font-size: 11px;
+    color: #fbbf24;
+    letter-spacing: 1px;
+    text-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+    white-space: nowrap;
+  }
+  .rc-text {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    font-weight: 500;
+    color: #f1f5f9;
+    letter-spacing: 0.1px;
+  }
+
+  /* ===== 3 ПЛАШКИ ===== */
+  .cards-zone {
+    position: absolute;
+    left: 50%;
+    bottom: calc(50% + 178px);
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+    z-index: 20;
+    pointer-events: none;
+    width: min(95vw, 840px);
+    justify-content: center;
+  }
+
+  .doubt-card {
+    position: relative;
+    flex: 1;
+    max-width: 260px;
+    min-height: 152px;
+    background: linear-gradient(160deg, rgba(24, 28, 44, 0.92), rgba(11, 14, 22, 0.97));
+    border-radius: 18px;
+    padding: 17px 17px 13px;
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+    animation: cardIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transition: transform 0.65s cubic-bezier(0.5, 0, 0.75, 0.2), opacity 0.5s ease, filter 0.4s ease;
+    overflow: visible;
+  }
+  .doubt-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    opacity: 0.95;
+    border-radius: 18px 18px 0 0;
+  }
+  .doubt-card.card-red::before { background: linear-gradient(90deg, transparent, #ef4444, transparent); }
+  .doubt-card.card-blue::before { background: linear-gradient(90deg, transparent, #38bdf8, transparent); }
+  .doubt-card.card-violet::before { background: linear-gradient(90deg, transparent, #c084fc, transparent); }
+
+  .doubt-card.card-red { border-color: rgba(239, 68, 68, 0.45); box-shadow: 0 18px 42px rgba(0,0,0,0.62), 0 0 32px rgba(239, 68, 68, 0.17); }
+  .doubt-card.card-blue { border-color: rgba(56, 189, 248, 0.45); box-shadow: 0 18px 42px rgba(0,0,0,0.62), 0 0 32px rgba(56, 189, 248, 0.17); }
+  .doubt-card.card-violet { border-color: rgba(192, 132, 252, 0.45); box-shadow: 0 18px 42px rgba(0,0,0,0.62), 0 0 32px rgba(192, 132, 252, 0.17); }
+
+  .doubt-card:nth-child(1) { animation-delay: 0.12s; }
+  .doubt-card:nth-child(2) { animation-delay: 0.24s; }
+  .doubt-card:nth-child(3) { animation-delay: 0.36s; }
+
+  @keyframes cardIn {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ===== БАТАРЕЯ: ЖЁЛТАЯ / КРАСНАЯ ФАЗЫ ===== */
+  .doubt-card.warn-yellow .bat-shell { stroke: rgba(234, 179, 8, 0.8); }
+  .doubt-card.warn-yellow .bat-tip   { fill: rgba(234, 179, 8, 0.8); }
+  .doubt-card.warn-yellow .bat-seg {
+    fill: #eab308;
+    filter: drop-shadow(0 0 6px rgba(234, 179, 8, 0.6));
+  }
+  .doubt-card.warn-yellow .bat-seg.drained {
+    fill: #a16207;
+    opacity: 0.55;
+    filter: drop-shadow(0 0 3px rgba(234, 179, 8, 0.3));
+  }
+
+  .doubt-card.warn-red .bat-shell { stroke: rgba(239, 68, 68, 0.85); }
+  .doubt-card.warn-red .bat-tip   { fill: rgba(239, 68, 68, 0.85); }
+  .doubt-card.warn-red .bat-seg {
+    fill: #ef4444;
+    filter: drop-shadow(0 0 7px rgba(239, 68, 68, 0.7));
+  }
+  .doubt-card.warn-red .bat-seg.drained {
+    fill: #991b1b;
+    opacity: 0.55;
+    filter: drop-shadow(0 0 3px rgba(239, 68, 68, 0.35));
+  }
+
+  .doubt-card.battery-red .bat-shell { stroke: #ef4444; filter: drop-shadow(0 0 10px #ef4444); }
+  .doubt-card.battery-red .bat-tip   { fill: #ef4444; filter: drop-shadow(0 0 8px #ef4444); }
+  .doubt-card.battery-red .bat-seg,
+  .doubt-card.battery-red .bat-seg.drained {
+    fill: #ef4444;
+    opacity: 1;
+    filter: drop-shadow(0 0 6px #ef4444);
+  }
+  .doubt-card.battery-red .battery-svg {
+    animation: batteryPulse 0.35s ease-out;
+  }
+  @keyframes batteryPulse {
+    0%   { filter: drop-shadow(0 0 0 #ef4444); }
+    40%  { filter: drop-shadow(0 0 16px #ef4444) drop-shadow(0 0 30px #ef4444) brightness(1.45); }
+    100% { filter: drop-shadow(0 0 10px #ef4444); }
+  }
+
+  .card-text {
+    font-size: 14.5px;
+    line-height: 1.42;
+    color: #e2e8f0;
+    font-weight: 650;
+    text-align: left;
+  }
+  .card-red .card-text { color: #fecaca; }
+  .card-blue .card-text { color: #bae6fd; }
+  .card-violet .card-text { color: #e9d5ff; }
+
+  .battery-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .battery-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  .card-red .battery-label { color: #fca5a5; }
+  .card-blue .battery-label { color: #7dd3fc; }
+  .card-violet .battery-label { color: #d8b4fe; }
+
+  .battery-svg {
+    width: 86px;
+    height: 34px;
+    overflow: visible;
+  }
+  .bat-shell {
+    fill: rgba(0, 0, 0, 0.55);
+    stroke: rgba(255, 255, 255, 0.5);
+    stroke-width: 1.8;
+    transition: stroke 0.3s ease, filter 0.3s ease;
+  }
+  .bat-tip {
+    fill: rgba(255, 255, 255, 0.5);
+    transition: fill 0.3s ease, filter 0.3s ease;
+  }
+  .bat-seg {
+    fill: #22c55e;
+    transition: fill 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
+  }
+  .bat-seg.drained {
+    fill: #475569;
+    opacity: 0.75;
+    filter: none;
+  }
+
+  /* ===== ВЗРЫВ: ПОВЕРХ ВСЕГО ===== */
+  .shatter-flash {
+    position: fixed;
+    pointer-events: none;
+    z-index: 600;
+    border-radius: 50%;
+    opacity: 1;
+  }
+  .shatter-shard {
+    position: fixed;
+    pointer-events: none;
+    z-index: 600;
+    transform-origin: center;
+  }
+
+  /* ===== НЕЙРОН ===== */
+  .svg-holder {
+    width: min(90vw, 620px);
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-top: 52px;
+    z-index: 10;
+  }
+
+  svg.logo-svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    display: block;
+    filter: drop-shadow(0 0 18px rgba(139, 38, 168, 0.32));
+  }
+
+  #logo-master {
+    transform: translateX(160px);
+    transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #logo-master.shifted { transform: translateX(0px); }
+
+  .neuro-name-box {
+    position: absolute;
+    left: 69%;
+    top: 57%;
+    transform: translateX(-50%) translateY(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.55s ease 0.2s, transform 0.55s ease 0.2s;
+    z-index: 25;
+  }
+  .neuro-name-box.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+  .neuro-name-input {
+    width: 235px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    border: 1.5px solid #c084fc;
+    background: rgba(20, 10, 32, 0.85);
+    color: #f3e8ff;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    box-shadow: 0 0 18px rgba(168, 85, 247, 0.35), inset 0 0 10px rgba(168, 85, 247, 0.15);
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .neuro-name-input::placeholder { color: #a855f7; opacity: 0.75; }
+  .neuro-name-input:focus {
+    border-color: #e9d5ff;
+    box-shadow: 0 0 26px rgba(192, 132, 252, 0.75);
+  }
+
+  .core-group {
+    transform-origin: 0px 0px;
+    animation: coreIn 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+  }
+  @keyframes coreIn {
+    0% { transform: scale(0.2); opacity: 0; }
+    70% { transform: scale(1.05); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .core-group.core-absorb {
+    animation: coreAbsorb 0.55s ease-out 1;
+  }
+  @keyframes coreAbsorb {
+    0% { transform: scale(1); filter: drop-shadow(0 0 0 #facc15); }
+    45% { transform: scale(1.22); filter: drop-shadow(0 0 30px #fde047) drop-shadow(0 0 60px #facc15); }
+    100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(250, 204, 21, 0)); }
+  }
+
+  .burst-group {
+    opacity: 0;
+    transform-origin: 0px 0px;
+    transform: scale(0.15);
+    transition: opacity 0.3s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1.18);
+  }
+  .axon-group {
+    opacity: 0;
+    transform-origin: 30px 44px;
+    transform: scale(0.1);
+    transition: opacity 0.3s ease 0.1s, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1.16) 0.1s;
+  }
+  .activated .burst-group { opacity: 1; transform: scale(1); }
+  .activated .axon-group { opacity: 1; transform: scale(1); }
+
+  .synapse {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: fill 0.2s ease, filter 0.2s ease;
+  }
+
+  .s1.flash-on { animation: flashRed 0.85s ease-out forwards; }
+  .s2.flash-on { animation: flashBlue 0.85s ease-out forwards; }
+  .s3.flash-on { animation: flashPurple 0.85s ease-out forwards; }
+
+  @keyframes flashRed {
+    0% { fill: #8B26A8; transform: scale(1); filter: none; }
+    35% { fill: #ef4444; transform: scale(1.6); filter: drop-shadow(0 0 12px #ef4444); }
+    70% { fill: #ef4444; transform: scale(1.2); filter: drop-shadow(0 0 8px #ef4444); }
+    100% { fill: #8B26A8; transform: scale(1); filter: none; }
+  }
+  @keyframes flashBlue {
+    0% { fill: #8B26A8; transform: scale(1); filter: none; }
+    35% { fill: #38bdf8; transform: scale(1.6); filter: drop-shadow(0 0 12px #38bdf8); }
+    70% { fill: #38bdf8; transform: scale(1.2); filter: drop-shadow(0 0 8px #38bdf8); }
+    100% { fill: #8B26A8; transform: scale(1); filter: none; }
+  }
+  @keyframes flashPurple {
+    0% { fill: #8B26A8; transform: scale(1); filter: none; }
+    35% { fill: #c084fc; transform: scale(1.65); filter: drop-shadow(0 0 14px #c084fc); }
+    70% { fill: #c084fc; transform: scale(1.25); filter: drop-shadow(0 0 9px #c084fc); }
+    100% { fill: #8B26A8; transform: scale(1); filter: none; }
+  }
+
+  .activated.blinking .s1 { animation: loopRed 2.4s ease-in-out 0s infinite; }
+  .activated.blinking .s2 { animation: loopBlue 2.4s ease-in-out 0.42s infinite; }
+  .activated.blinking .s3 { animation: loopPurple 2.4s ease-in-out 0.84s infinite; }
+
+  @keyframes loopRed {
+    0%, 100% { fill: #8B26A8; transform: scale(1); filter: none; }
+    12% { fill: #ef4444; transform: scale(1.34); filter: drop-shadow(0 0 7px #ef4444); }
+    26% { fill: #8B26A8; transform: scale(1); filter: none; }
+  }
+  @keyframes loopBlue {
+    0%, 100% { fill: #8B26A8; transform: scale(1); filter: none; }
+    12% { fill: #38bdf8; transform: scale(1.34); filter: drop-shadow(0 0 7px #38bdf8); }
+    26% { fill: #8B26A8; transform: scale(1); filter: none; }
+  }
+  @keyframes loopPurple {
+    0%, 100% { fill: #8B26A8; transform: scale(1); filter: none; }
+    12% { fill: #c084fc; transform: scale(1.38); filter: drop-shadow(0 0 8px #c084fc); }
+    26% { fill: #8B26A8; transform: scale(1); filter: none; }
+  }
+
+  #brand-title {
+    opacity: 0;
+    transform: translateX(-18px);
+    transition: opacity 0.7s ease 0.15s, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+  }
+  #brand-title.show { opacity: 1; transform: translateX(0); }
+
+  .click-hint {
+    position: fixed;
+    bottom: 58px;
+    font-size: 14.5px;
+    color: #94a3b8;
+    letter-spacing: 0.5px;
+    transition: opacity 0.35s ease;
+    animation: hintPulse 1.8s infinite ease-in-out;
+    z-index: 20;
+  }
+  .hint-hidden { opacity: 0 !important; animation: none; pointer-events: none; }
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.95; }
+  }
+
+  #neuro-start-btn {
+    position: fixed;
+    bottom: 40px;
+    background: linear-gradient(135deg, #a855f7, #6b1b82);
+    color: #ffffff;
+    border: 1px solid rgba(216, 180, 254, 0.45);
+    padding: 16px 46px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(139, 38, 168, 0.55), 0 0 18px rgba(168, 85, 247, 0.3);
+    opacity: 0;
+    transform: translateY(18px);
+    pointer-events: none;
+    transition: opacity 0.55s ease 0.1s, transform 0.55s ease 0.1s, background 0.2s, box-shadow 0.2s;
+    z-index: 25;
+  }
+  #neuro-start-btn.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  #neuro-start-btn:hover {
+    background: linear-gradient(135deg, #b86ff9, #7b2196);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(139, 38, 168, 0.8);
+  }
+
+  @media (max-width: 1380px) {
+    .reviews-col { width: 290px; }
+    .rc-text { font-size: 13.5px; }
+    .rc-name { font-size: 13.5px; }
+  }
+  @media (max-width: 1120px) {
+    .reviews-col { width: 235px; opacity: 0.72; }
+    .rc-text { font-size: 12px; line-height: 1.42; }
+    .rc-name { font-size: 12.5px; }
+    .rc-avatar { width: 26px; height: 26px; font-size: 11.5px; }
+    .reviews-col.col-left { left: 0.6%; }
+    .reviews-col.col-right { right: 0.6%; }
+  }
+  @media (max-width: 900px) { .reviews-bg { display: none; } }
+  @media (max-width: 760px) {
+    .cards-zone { bottom: calc(50% + 130px); gap: 10px; width: 96vw; }
+    .doubt-card { padding: 11px 10px 9px; border-radius: 14px; min-height: 122px; }
+    .card-text { font-size: 11.5px; line-height: 1.32; }
+    .battery-svg { width: 64px; height: 26px; }
+    .battery-label { font-size: 9px; }
+    .neuro-name-input { width: 190px; font-size: 13px; }
+  }
+  @media (max-width: 480px) {
+    .cards-zone { bottom: calc(50% + 104px); gap: 7px; }
+    .doubt-card { padding: 9px 8px 7px; min-height: 105px; }
+    .card-text { font-size: 10px; }
+    .battery-row { gap: 5px; }
+    .battery-svg { width: 52px; height: 22px; }
+  }
+
+  /* ================= ОБЩИЙ ПРОГРЕСС И ПЕРЕХОДЫ ================= */
+  #global-progress {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(10, 12, 20, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    font-size: 12px;
+    color: #e2e8f0;
+  }
+  #global-progress.show { opacity: 1; }
+  .gp-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    transition: background 0.25s ease;
+  }
+  .gp-step[data-step="0"] { --gp-color: #c084fc; }
+  .gp-step[data-step="1"] { --gp-color: #fb7185; }
+  .gp-step[data-step="2"] { --gp-color: #38bdf8; }
+  .gp-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #64748b;
+    transition: all 0.25s ease;
+  }
+  .gp-step.done .gp-dot {
+    background: var(--gp-color);
+    box-shadow: 0 0 10px var(--gp-color);
+  }
+  .gp-step.active .gp-dot {
+    background: var(--gp-color);
+    box-shadow: 0 0 14px var(--gp-color);
+    animation: gpPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes gpPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.75; }
+  }
+  .gp-label { color: #94a3b8; transition: color 0.25s ease; }
+  .gp-step.done .gp-label { color: #e2e8f0; }
+  .gp-step.active .gp-label { color: #ffffff; font-weight: 700; }
+  .gp-line { width: 18px; height: 2px; background: rgba(255, 255, 255, 0.14); }
+
+  #theme-overlay {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 95;
+    transition: opacity 0.28s ease;
+  }
+
+  /* ================= ОБЩАЯ ДИЗАЙН-СИСТЕМА ================= */
+  .test-screen {
+    position: fixed;
+    inset: 0;
+    overflow-y: auto;
+    padding: 80px 20px 30px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    color: var(--text-main);
+    background: var(--bg);
+  }
+  .test-screen.active { display: flex; }
+  .test-screen > .app-card { margin: auto 0; flex-shrink: 0; }
+
+  .theme-violet {
+    --bg: #8B26A8;
+    --card: rgba(0, 0, 0, 0.28);
+    --panel: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.18);
+    --text-main: #F8F9FA;
+    --text-muted: #E9D5FF;
+    --accent: #d8b4fe;
+    --accent-strong: #c084fc;
+    --btn-bg: linear-gradient(135deg, #a855f7, #7e22ce);
+    background: radial-gradient(circle at 20% 10%, rgba(216, 180, 254, 0.22), transparent 42%), linear-gradient(160deg, #8B26A8, #6b1b85);
+  }
+  .theme-red {
+    --bg: #D81B60;
+    --card: rgba(0, 0, 0, 0.28);
+    --panel: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.2);
+    --text-main: #F8F9FA;
+    --text-muted: #FCE4EC;
+    --accent: #fda4af;
+    --accent-strong: #fb7185;
+    --btn-bg: linear-gradient(135deg, #f43f5e, #be123c);
+    background: radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.16), transparent 40%), linear-gradient(160deg, #D81B60, #a01148);
+  }
+  .theme-blue {
+    --bg: #0B1120;
+    --card: rgba(30, 41, 59, 0.74);
+    --panel: rgba(51, 65, 85, 0.55);
+    --border: rgba(255, 255, 255, 0.1);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-strong: #0ea5e9;
+    --btn-bg: linear-gradient(135deg, #0ea5e9, #0369a1);
+    background: radial-gradient(circle at 80% 0%, rgba(56, 189, 248, 0.16), transparent 45%), #0B1120;
+  }
+
+  .theme-violet .app-card,
+  .theme-red .app-card {
+    background: var(--card);
+    padding: 32px;
+    border-radius: 24px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+    max-width: 720px;
+    width: 100%;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    text-align: center;
+  }
+
+  .theme-violet h1,
+  .theme-red h1 { color: var(--text-main); font-size: 28px; margin: 0 0 12px; letter-spacing: .5px; }
+  .theme-violet p,
+  .theme-red p { color: var(--text-muted); line-height: 1.6; font-size: 15px; }
+
+  .theme-violet .btn,
+  .theme-red .btn {
+    background: var(--btn-bg);
+    color: #fff;
+    border: none;
+    padding: 15px 26px;
+    font-size: 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    width: 100%;
+    max-width: 320px;
+    margin-top: 20px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease, background .2s ease;
+  }
+  .theme-violet .btn:hover:not(:disabled),
+  .theme-red .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3); }
+  .theme-violet .btn:disabled,
+  .theme-red .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .theme-violet .btn.secondary,
+  .theme-red .btn.secondary {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+  }
+
+  .theme-violet .question-box,
+  .theme-red .question-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 26px;
+    width: 100%;
+    margin-bottom: 20px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    transition: opacity .22s ease, transform .22s ease;
+  }
+  .question-box.q-leave { opacity: 0; transform: translateY(-10px) scale(0.985); }
+  .question-box.q-enter { animation: qIn .34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes qIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .question-text { font-size: 19px; font-weight: 650; line-height: 1.45; margin-bottom: 22px; }
+
+  .progress-text {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    margin-bottom: 10px;
+  }
+  .test-progress {
+    width: 100%;
+    height: 6px;
+    background: rgba(0, 0, 0, 0.28);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0 0 18px;
+  }
+  .test-progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width .35s ease;
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  /* ================= ВСТУПИТЕЛЬНЫЕ ВИЗУАЛЫ ================= */
+  .intro-visual {
+    width: 220px;
+    height: 150px;
+    margin: 0 auto 18px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .personality-visual .pv-orbit {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: 50%;
+    border: 1.5px solid rgba(216, 180, 254, 0.45);
+  }
+  .pv-orbit-1 { width: 110px; height: 110px; animation: orbitSpin 12s linear infinite; }
+  .pv-orbit-2 { width: 150px; height: 150px; border-style: dashed; opacity: .5; animation: orbitSpin 18s linear infinite reverse; }
+  @keyframes orbitSpin { to { transform: rotate(360deg); } }
+  .pv-core {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f5d0fe, #a855f7 55%, #6b21a8);
+    box-shadow: 0 0 28px rgba(216, 180, 254, 0.75);
+    animation: corePulse 2.6s ease-in-out infinite;
+    z-index: 2;
+  }
+  @keyframes corePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+  .pv-node {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #e9d5ff;
+    box-shadow: 0 0 12px #d8b4fe;
+    z-index: 3;
+  }
+  .pv-node.n1 { top: 18px; left: 76px; }
+  .pv-node.n2 { top: 84px; right: 26px; }
+  .pv-node.n3 { bottom: 14px; left: 40px; }
+
+  .language-visual::before {
+    content: '';
+    position: absolute;
+    width: 140px;
+    height: 84px;
+    border-radius: 24px;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 30px rgba(216, 27, 96, 0.25);
+  }
+  .language-visual {
+    gap: 8px;
+    align-items: flex-end;
+    padding-bottom: 20px;
+  }
+  .lv-bar {
+    width: 14px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #fecdd3, #fb7185, #be123c);
+    box-shadow: 0 0 18px rgba(251, 113, 133, 0.45);
+    animation: waveBar 1.2s ease-in-out infinite;
+    position: relative;
+    z-index: 2;
+  }
+  .lv-bar:nth-child(1) { height: 42px; animation-delay: 0s; }
+  .lv-bar:nth-child(2) { height: 68px; animation-delay: .12s; }
+  .lv-bar:nth-child(3) { height: 54px; animation-delay: .24s; }
+  .lv-bar:nth-child(4) { height: 78px; animation-delay: .36s; }
+  .lv-bar:nth-child(5) { height: 48px; animation-delay: .48s; }
+  @keyframes waveBar {
+    0%, 100% { transform: scaleY(0.72); opacity: .8; }
+    50% { transform: scaleY(1.08); opacity: 1; }
+  }
+
+  .cognitive-visual::before {
+    content: '';
+    position: absolute;
+    width: 174px;
+    height: 112px;
+    border-radius: 18px;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.22) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.22) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(circle, #000 55%, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle, #000 55%, transparent 78%);
+    opacity: .85;
+  }
+  .cv-pulse {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    border: 2px solid #38bdf8;
+    box-shadow: 0 0 25px #38bdf8;
+    animation: cvPulse 2.2s ease-out infinite;
+    position: relative;
+    z-index: 2;
+  }
+  @keyframes cvPulse {
+    0% { transform: scale(0.8); opacity: .9; }
+    70% { transform: scale(1.35); opacity: .15; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+  .cv-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #7dd3fc;
+    box-shadow: 0 0 10px #38bdf8;
+    z-index: 3;
+  }
+  .cv-dot.d1 { top: 30px; left: 46px; }
+  .cv-dot.d2 { top: 44px; right: 40px; }
+  .cv-dot.d3 { bottom: 28px; left: 94px; }
+
+  /* ================= ЗАВЕРШЕНИЕ ЭТАПА ================= */
+  .completion-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(0, 0, 0, 0.18);
+  }
+  .completion-banner .cb-dots { display: flex; gap: 6px; }
+  .completion-banner .cb-dots span { width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .35; }
+  .completion-banner .cb-title { font-size: 14px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+  .completion-banner .cb-sub { font-size: 13px; color: var(--text-muted); }
+  .completion-banner.violet { border-color: rgba(216, 180, 254, 0.45); box-shadow: 0 0 24px rgba(139, 38, 168, 0.35); }
+  .completion-banner.violet .cb-title { color: #e9d5ff; }
+  .completion-banner.red { border-color: rgba(253, 164, 175, 0.45); box-shadow: 0 0 24px rgba(216, 27, 96, 0.32); }
+  .completion-banner.red .cb-title { color: #fecdd3; }
+
+  /* ================= ЭКРАН 2: ТЕСТ ЛИЧНОСТИ ================= */
+  #personality-screen #info-stage,
+  #personality-screen #question-stage,
+  #personality-screen #results-stage {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  #personality-screen #start-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  #personality-screen .info-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 20px;
+  }
+  #personality-screen .info-box h3 { color: var(--accent); margin-top: 0; font-size: 18px; text-align: center; }
+  #personality-screen .info-example { display: flex; justify-content: center; gap: 15px; margin: 20px 0; flex-wrap: wrap; }
+  #personality-screen .info-example span { display: flex; flex-direction: column; align-items: center; font-size: 12px; color: var(--text-muted); }
+  #personality-screen .circle-demo { width: 35px; height: 35px; border-radius: 50%; border: 2px solid var(--text-muted); margin-bottom: 5px; }
+  #personality-screen .circle-demo.filled { background: var(--text-main); border-color: var(--text-main); box-shadow: 0 0 15px rgba(255, 255, 255, 0.6); }
+
+  #personality-screen .radio-group {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    width: 100%;
+    margin-top: 6px;
+  }
+  #personality-screen .radio-group label {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 6px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  #personality-screen .radio-group label:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(216, 180, 254, 0.5);
+  }
+  #personality-screen .radio-group label:has(input:checked) {
+    background: rgba(192, 132, 252, 0.22);
+    border-color: #d8b4fe;
+    box-shadow: 0 0 0 1px rgba(216, 180, 254, 0.5), 0 8px 22px rgba(139, 38, 168, 0.35);
+    transform: translateY(-3px);
+  }
+  #personality-screen .radio-group input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #personality-screen .opt-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    transition: all .2s ease;
+  }
+  #personality-screen .radio-group label:has(input:checked) .opt-num {
+    background: #d8b4fe;
+    color: #3b0764;
+    border-color: #fff;
+    box-shadow: 0 0 14px rgba(216, 180, 254, 0.7);
+  }
+
+  #personality-screen .text-input-group textarea {
+    width: 100%;
+    min-height: 120px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-main);
+    padding: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    resize: vertical;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  #personality-screen .text-input-group textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(216, 180, 254, 0.18);
+  }
+
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 460px;
+    margin-top: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .nav-row .btn {
+    margin-top: 0;
+    flex: 1;
+    min-width: 140px;
+    max-width: none;
+    width: auto;
+  }
+
+  #personality-screen #results-stage { display: none; text-align: left; }
+  #personality-screen .result-title { color: var(--text-main); font-size: 22px; margin-bottom: 20px; text-align: center; font-weight: 800; }
+
+  #personality-screen .archetype-card {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 25px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  #personality-screen .archetype-text-block { flex: 1; text-align: left; }
+  #personality-screen .archetype-title { font-size: 24px; font-weight: 900; color: var(--accent); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+  #personality-screen .archetype-title-ru { font-size: 18px; font-weight: 600; color: var(--text-main); margin-bottom: 15px; }
+  #personality-screen .archetype-desc { font-size: 15px; color: var(--text-muted); line-height: 1.6; }
+  #personality-screen .archetype-img-container {
+    width: 200px;
+    height: 200px;
+    background-color: #ffffff;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  #personality-screen .archetype-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #personality-screen .archetype-placeholder { color: #666; font-size: 12px; text-align: center; display: none; }
+
+  #personality-screen .result-item { background: var(--panel); padding: 15px 20px; border-radius: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
+  #personality-screen .result-header { display: flex; justify-content: space-between; font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+  #personality-screen .result-bar { height: 10px; background: rgba(0, 0, 0, 0.3); border-radius: 5px; overflow: hidden; }
+  #personality-screen .result-fill { height: 100%; background: var(--accent); border-radius: 5px; width: 0%; transition: width 1s ease-out; }
+
+  #personality-screen .open-answers-wrapper { margin-top: 30px; border-top: 1px dashed var(--border); padding-top: 20px; }
+  #personality-screen .open-answer-item { background: rgba(0, 0, 0, 0.2); border-left: 4px solid var(--text-main); padding: 15px; border-radius: 10px; margin-bottom: 12px; font-size: 14px; }
+  #personality-screen .open-answer-item strong { display: block; margin-bottom: 8px; color: var(--text-main); font-size: 14px; }
+
+  /* ================= ЭКРАН 4: ЯЗЫКОВОЙ ТЕСТ ================= */
+  #language-screen .lang-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  #language-screen .lang-screen.active { display: flex; }
+
+  #language-screen .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--panel);
+    border-radius: 999px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  #language-screen .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.35s ease;
+    box-shadow: 0 0 12px var(--accent);
+  }
+  #language-screen .step-indicator {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+
+  #language-screen .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+  #language-screen .option-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-main);
+    padding: 15px 16px;
+    border-radius: 14px;
+    font-size: 15px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  #language-screen .option-btn::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+    transition: all .2s ease;
+  }
+  #language-screen .option-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.11);
+    transform: translateX(3px);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  #language-screen .option-btn.selected {
+    background: rgba(251, 113, 133, 0.18);
+    border-color: #fb7185;
+    box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.55), 0 8px 22px rgba(216, 27, 96, 0.32);
+    transform: translateX(3px);
+  }
+  #language-screen .option-btn.selected::before {
+    background: #fb7185;
+    border-color: #fff;
+    box-shadow: 0 0 12px rgba(251, 113, 133, 0.8);
+  }
+  #language-screen .option-btn:disabled { opacity: 0.65; cursor: default; }
+
+  #language-screen .final-level {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--text-main);
+    margin: 20px 0;
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+  }
+  #language-screen .level-desc { font-size: 15px; margin-bottom: 25px; color: var(--text-muted); }
+  #language-screen .results-stats {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 15px;
+    border-radius: 14px;
+    width: 100%;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+  #language-screen .results-stats p { margin: 5px 0; color: var(--text-main); font-size: 14px; }
+  #language-screen .results-stats span.correct-text { color: #22c55e; font-weight: bold; }
+  #language-screen .results-stats span.wrong-text { color: #ef4444; font-weight: bold; }
+
+  /* ================= ЭКРАН 3: КОГНИТИВНЫЙ ТЕСТ ================= */
+  #cognitive-screen {
+    color-scheme: dark;
+    --cyan: #38bdf8;
+    --red: #ef4444;
+    --green: #22c55e;
+  }
+  #cognitive-screen .app-card {
+    background: var(--card);
+    padding: 40px;
+    border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    max-width: 680px;
+    width: 100%;
+    text-align: center;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+  }
+  #cognitive-screen .app-card.screen-anim { animation: cogScreenIn .32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes cogScreenIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  #cognitive-screen h1 {
+    color: var(--text-main);
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 20px;
+    letter-spacing: 1px;
+  }
+  #cognitive-screen p { color: var(--muted); line-height: 1.6; font-size: 15px; }
+  #cognitive-screen button, #cognitive-screen input { font: inherit; }
+  #cognitive-screen button { touch-action: manipulation; }
+  #cognitive-screen .btn {
+    background: var(--btn-bg);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    font-size: 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+    transition: all .2s;
+    margin-top: 20px;
+  }
+  #cognitive-screen .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(14, 165, 233, 0.5); }
+  #cognitive-screen .btn:disabled { opacity: .4; cursor: not-allowed; }
+  #cognitive-screen .btn.secondary { background: var(--panel); box-shadow: none; border: 1px solid var(--border); }
+
+  #cognitive-screen .step-label {
+    color: var(--cyan);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-weight: bold;
+  }
+  #cognitive-screen .stage-progress {
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0 0 18px;
+  }
+  #cognitive-screen .stage-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+    border-radius: 999px;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+    transition: width .35s ease;
+  }
+
+  #cognitive-screen .schulte-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 20px 0; }
+  #cognitive-screen .schulte-cell {
+    aspect-ratio: 1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+    transition: background .1s, transform .15s;
+  }
+  #cognitive-screen .schulte-cell:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); transform: translateY(-1px); }
+  #cognitive-screen .stroop-btn:hover, #cognitive-screen .word-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); }
+  #cognitive-screen .schulte-cell.done { background: var(--cyan); color: var(--bg); cursor: default; }
+  #cognitive-screen .wrong { background: var(--red) !important; color: white !important; }
+
+  #cognitive-screen .stroop-word { font-size: clamp(24px, 6vw, 42px); font-weight: 800; margin: 25px 0; }
+  #cognitive-screen .stroop-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #cognitive-screen .stroop-btn {
+    padding: 14px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--panel);
+    color: white;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+  }
+  #cognitive-screen .stroop-btn:hover { transform: translateY(-1px); }
+
+  #cognitive-screen .corsi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px auto; max-width: 300px; }
+  #cognitive-screen .corsi-block {
+    aspect-ratio: 1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background .15s, box-shadow .15s, transform .15s;
+  }
+  #cognitive-screen .corsi-block:disabled { cursor: default; }
+  #cognitive-screen .corsi-block.flash { background: var(--cyan); box-shadow: 0 0 20px var(--cyan); }
+  #cognitive-screen .corsi-block.user-correct { background: var(--green); box-shadow: 0 0 20px var(--green); }
+  #cognitive-screen .corsi-block.user-wrong { background: var(--red); box-shadow: 0 0 20px var(--red); }
+
+  #cognitive-screen .digit-display { font-size: 26px; font-weight: bold; color: var(--cyan); margin: 20px 0; }
+  #cognitive-screen .digit-input {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: white;
+    font-size: 24px;
+    padding: 12px;
+    text-align: center;
+    width: 80%;
+    max-width: 250px;
+    outline: none;
+  }
+  #cognitive-screen .digit-input:focus { border-color: var(--cyan); }
+
+  #cognitive-screen .gonogo-zone { height: 150px; display: flex; align-items: center; justify-content: center; margin: 20px 0; }
+  #cognitive-screen .gonogo-circle { width: 100px; height: 100px; border-radius: 50%; visibility: hidden; box-shadow: 0 0 40px currentColor; }
+
+  #cognitive-screen .slots-container { display: flex; gap: 8px; justify-content: center; margin: 30px 0; flex-wrap: wrap; }
+  #cognitive-screen .slot {
+    min-width: 60px;
+    flex: 0 1 78px;
+    height: 40px;
+    border-bottom: 3px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--cyan);
+  }
+  #cognitive-screen .words-container { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  #cognitive-screen .word-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    border-radius: 10px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .2s, transform .15s;
+  }
+  #cognitive-screen .word-btn.used { visibility: hidden; }
+
+  #cognitive-screen .neon-timer {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--red);
+    text-shadow: 0 0 10px var(--red), 0 0 20px var(--red), 0 0 40px var(--red);
+    margin: 20px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  #cognitive-screen .pressure-icon { font-size: 48px; margin: 20px 0; }
+  #cognitive-screen .pressure-warning {
+    color: var(--red);
+    font-size: clamp(22px, 5vw, 28px);
+    font-weight: 900;
+    text-shadow: 0 0 15px #ef4444a0;
+    margin: 25px 0;
+    line-height: 1.25;
+  }
+
+  #cognitive-screen .survey-options { display: flex; flex-direction: column; gap: 10px; text-align: left; margin: 20px 0; }
+  #cognitive-screen .survey-label {
+    background: var(--panel);
+    padding: 15px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    transition: background .2s;
+  }
+  #cognitive-screen .survey-label:hover { background: rgba(255, 255, 255, 0.15); }
+
+  #cognitive-screen .scan-animation {
+    width: 120px;
+    height: 120px;
+    margin: 20px auto;
+    border: 4px solid var(--cyan);
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: cogSpin 1s linear infinite;
+  }
+  @keyframes cogSpin { to { transform: rotate(360deg); } }
+
+  #cognitive-screen .final-layout { display: flex; flex-direction: column; align-items: center; gap: 15px; width: 100%; }
+  #cognitive-screen .arrow-down { font-size: 24px; color: var(--cyan); animation: cogBounce 1s infinite alternate; }
+  @keyframes cogBounce { to { transform: translateY(5px); } }
+
+  #cognitive-screen .chart-wrapper {
+    width: 100%;
+    background: radial-gradient(circle at 50% 45%, rgba(14, 165, 233, 0.14), rgba(15, 23, 42, 0.78) 72%);
+    padding: 16px;
+    border-radius: 22px;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 0 28px rgba(56, 189, 248, 0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  #cognitive-screen .pressure-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: rgba(2, 6, 23, 0.55);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+    padding: 10px 15px;
+    margin: 0 0 10px auto;
+    width: fit-content;
+  }
+  #cognitive-screen .pressure-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: bold; }
+  #cognitive-screen .pressure-grade { font-size: 28px; font-weight: 900; line-height: 1; }
+  #cognitive-screen .pressure-time { font-size: 12px; color: #cbd5e1; }
+
+  #cognitive-screen .radar { width: 100%; height: auto; display: block; }
+  #cognitive-screen .radar-ring-outer { transform-origin: 270px 226px; animation: radarRingIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes radarRingIn { 0% { transform: scale(0.3) rotate(-25deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+  #cognitive-screen .radar-grid { opacity: 0; animation: radarFadeIn 0.8s ease 0.2s forwards; }
+  @keyframes radarFadeIn { to { opacity: 1; } }
+  #cognitive-screen .radar-sweep { transform-origin: 270px 226px; animation: radarSweep 4.8s linear infinite; }
+  @keyframes radarSweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  #cognitive-screen .radar-data-group { transform-origin: 270px 226px; animation: radarDataGrow 1.15s cubic-bezier(0.22, 1.2, 0.36, 1) 0.35s both; }
+  @keyframes radarDataGrow { 0% { transform: scale(0); opacity: 0; } 65% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  #cognitive-screen .radar-point {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: radarPointPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(0.85s + var(--i) * 0.09s);
+  }
+  @keyframes radarPointPop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  #cognitive-screen .radar-badge {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: radarBadgeIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(1.05s + var(--i) * 0.08s);
+  }
+  @keyframes radarBadgeIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  #cognitive-screen .radar-label { opacity: 0; animation: radarFadeIn 0.6s ease 1.15s forwards; }
+
+  #cognitive-screen .report-container { width: 100%; text-align: left; margin-top: 15px; }
+  #cognitive-screen .advice-card { background: rgba(30, 41, 59, 0.8); border-radius: 16px; padding: 20px; margin-bottom: 15px; border-left: 4px solid; }
+  #cognitive-screen .strong-card { border-left-color: var(--green); }
+  #cognitive-screen .weak-card { border-left-color: var(--red); }
+  #cognitive-screen .detail-card { border-left-color: var(--cyan); }
+  #cognitive-screen .advice-title { font-size: 14px; font-weight: bold; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 12px; }
+  #cognitive-screen .strong-title { color: var(--green); }
+  #cognitive-screen .weak-title { color: var(--red); }
+  #cognitive-screen .detail-title { color: var(--cyan); }
+  #cognitive-screen .advice-text { font-size: 14px; color: #e2e8f0; line-height: 1.6; }
+
+  #cognitive-screen .test-detail { background: rgba(15, 23, 42, 0.5); padding: 14px 16px; border-radius: 10px; margin-bottom: 10px; border-left: 3px solid; }
+  #cognitive-screen .test-detail:last-child { margin-bottom: 0; }
+  #cognitive-screen .test-detail-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  #cognitive-screen .test-detail-name { font-weight: bold; font-size: 15px; color: #e2e8f0; }
+  #cognitive-screen .test-detail-level { font-size: 22px; font-weight: 900; padding: 4px 12px; border-radius: 8px; background: var(--panel); min-width: 48px; text-align: center; }
+  #cognitive-screen .test-detail-metric { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  #cognitive-screen .notice { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 20px; }
+  #cognitive-screen .error-text { color: #fca5a5; }
+
+  .final-completion-banner {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: linear-gradient(90deg, rgba(139, 38, 168, 0.28), rgba(216, 27, 96, 0.22), rgba(56, 189, 248, 0.2));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+  .final-completion-banner .fcb-dots { display: flex; gap: 8px; }
+  .final-completion-banner .fcb-dots span { width: 10px; height: 10px; border-radius: 50%; }
+  .final-completion-banner .fcb-dots .v { background: #c084fc; box-shadow: 0 0 10px #c084fc; }
+  .final-completion-banner .fcb-dots .r { background: #fb7185; box-shadow: 0 0 10px #fb7185; }
+  .final-completion-banner .fcb-dots .b { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+  .final-completion-banner .fcb-title { font-size: 14px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #f8fafc; }
+  .final-completion-banner .fcb-sub { font-size: 13px; color: #cbd5e1; }
+
+  .combined-profile {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+    margin: 4px 0 12px;
+  }
+  .cp-card {
+    background: rgba(15, 23, 42, 0.62);
+    border-radius: 16px;
+    padding: 14px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: left;
+    border-top: 3px solid;
+  }
+  .cp-card.cp-violet { border-top-color: #c084fc; }
+  .cp-card.cp-red { border-top-color: #fb7185; }
+  .cp-card.cp-blue { border-top-color: #38bdf8; }
+  .cp-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; font-weight: 700; margin-bottom: 5px; }
+  .cp-value { font-size: 15px; font-weight: 800; color: #f8fafc; line-height: 1.25; }
+  .cp-sub { font-size: 12px; color: #cbd5e1; margin-top: 4px; line-height: 1.35; }
+
+  #neuro-send-btn {
+    background: linear-gradient(135deg, #a855f7, #6b1b82);
+    box-shadow: 0 8px 24px rgba(139, 38, 168, 0.45);
+  }
+  #neuro-send-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #b56cf7, #7a2096);
+    box-shadow: 0 10px 28px rgba(139, 38, 168, 0.65);
+  }
+  .send-status { font-size: 13px; color: var(--muted); min-height: 20px; }
+  .send-status.success { color: #86efac; font-weight: bold; }
+
+  @media (max-width: 600px) {
+    #personality-screen .archetype-card { flex-direction: column-reverse; }
+    #personality-screen .archetype-text-block { text-align: center; }
+    #personality-screen .archetype-img-container { width: 100%; max-width: 250px; }
+    .combined-profile { grid-template-columns: 1fr; }
+    #global-progress { top: 8px; padding: 6px 8px; gap: 4px; font-size: 10px; }
+    .gp-step { padding: 3px 6px; gap: 4px; }
+    .gp-line { width: 10px; }
+  }
+
+  @media (max-width: 480px) {
+    .test-screen { padding: 64px 12px 20px; }
+    .theme-violet .app-card, .theme-red .app-card { padding: 20px; }
+    #cognitive-screen { padding: 64px 12px 20px; }
+    #cognitive-screen .app-card { padding: 20px; }
+    #cognitive-screen .schulte-grid { gap: 5px; }
+    #cognitive-screen .schulte-cell { font-size: 16px; }
+    #cognitive-screen .advice-card { padding: 15px; }
+    #cognitive-screen .slot { min-width: 48px; flex-basis: 60px; font-size: 14px; }
+    #personality-screen .radio-group { gap: 6px; }
+    #personality-screen .radio-group label { padding: 9px 4px; }
+    #personality-screen .opt-num { width: 30px; height: 30px; font-size: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="global-progress" aria-label="Прогресс исследования">
+  <div class="gp-step" data-step="0"><span class="gp-dot"></span><span class="gp-label">Личность</span></div>
+  <div class="gp-line"></div>
+  <div class="gp-step" data-step="1"><span class="gp-dot"></span><span class="gp-label">Язык</span></div>
+  <div class="gp-line"></div>
+  <div class="gp-step" data-step="2"><span class="gp-dot"></span><span class="gp-label">Когнитивные</span></div>
+</div>
+<div id="theme-overlay"></div>
+
+<!-- ================= ЭКРАН 1: NEURO LAB (НОВАЯ ОБЛОЖКА 8.8) ================= -->
+<div id="neuro-screen">
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- КОЛОНКИ ОТЗЫВОВ -->
+  <div class="reviews-bg" id="reviewsBg" aria-hidden="true">
+    <div class="reviews-col col-left">
+      <div class="reviews-track">
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Т</div><div class="rc-name">Тимур</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Пока напишу первое впечатление. Мне нужно было поднять уровень для сдачи экзамена Toefl. Занятие прошло 1,5 часа. Проводили занятия онлайн по вечерам. Из плюсов после определил преподаватель мой уровень, отправил примерную программу занятий. Нравится что...</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Г</div><div class="rc-name">Галина</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Огромное спасибо за первое занятие! Доченька была в восторге — из-за переездов мы сильно отстали, знали только алфавит. Владимир здорово всё устроили: повторили буквы в игре, выучили новые слова по темам «животные» и «семья», посмотрели весёлый мультик....</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">О</div><div class="rc-name">Оксана</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Достойный преподаватель. Помог ребёнку подтянуть английский с 3,1 до 4,5 балла за два месяца. Результатом довольны, огромное спасибо.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">О</div><div class="rc-name">Омар</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Первое впечатление хорошее. Первое занятие прошло нормально.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">М</div><div class="rc-name">Мария</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Прекрасный преподаватель, который нашел общий язык с детьми разного возраста и уровня подготовки. Урок проведен отлично, дети были заинтересованы. Продолжаем заниматься дальше.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">А</div><div class="rc-name">Алина</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Хочу оставить отзыв моему репетитору Владимиру! Мы с ним сразу нашли общий язык, занятия проходят буквально на одной волне 😊 Он очень позитивный, терпеливый и вежлив. Видно, что человек подходит к делу с душой: усердно готовится к каждому уроку, постоянно придумывает новые и интересные задания, так что скучно не бывает. Самое главное-Владимир реально учит, а не просто делает вид. Искренне стремится к результату и хочет, чтобы я заговорила. Очень рада, что нашла именно такого преподавателя, от души рекомендую!</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Е</div><div class="rc-name">Елизавета</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Очень интересные и продуктивные занятия. Владимир тщательно подбирает задания к занятиям, учитывает интересы и пожелания. Очень приятно работать.</p></div>
+        <!-- ДУБЛЬ -->
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Т</div><div class="rc-name">Тимур</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Пока напишу первое впечатление. Мне нужно было поднять уровень для сдачи экзамена Toefl. Занятие прошло 1,5 часа. Проводили занятия онлайн по вечерам. Из плюсов после определил преподаватель мой уровень, отправил примерную программу занятий. Нравится что...</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Г</div><div class="rc-name">Галина</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Огромное спасибо за первое занятие! Доченька была в восторге — из-за переездов мы сильно отстали, знали только алфавит. Владимир здорово всё устроили: повторили буквы в игре, выучили новые слова по темам «животные» и «семья», посмотрели весёлый мультик....</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">О</div><div class="rc-name">Оксана</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Достойный преподаватель. Помог ребёнку подтянуть английский с 3,1 до 4,5 балла за два месяца. Результатом довольны, огромное спасибо.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">О</div><div class="rc-name">Омар</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Первое впечатление хорошее. Первое занятие прошло нормально.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">М</div><div class="rc-name">Мария</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Прекрасный преподаватель, который нашел общий язык с детьми разного возраста и уровня подготовки. Урок проведен отлично, дети были заинтересованы. Продолжаем заниматься дальше.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">А</div><div class="rc-name">Алина</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Хочу оставить отзыв моему репетитору Владимиру! Мы с ним сразу нашли общий язык, занятия проходят буквально на одной волне 😊 Он очень позитивный, терпеливый и вежлив. Видно, что человек подходит к делу с душой: усердно готовится к каждому уроку, постоянно придумывает новые и интересные задания, так что скучно не бывает. Самое главное-Владимир реально учит, а не просто делает вид. Искренне стремится к результату и хочет, чтобы я заговорила. Очень рада, что нашла именно такого преподавателя, от души рекомендую!</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Е</div><div class="rc-name">Елизавета</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Очень интересные и продуктивные занятия. Владимир тщательно подбирает задания к занятиям, учитывает интересы и пожелания. Очень приятно работать.</p></div>
+      </div>
+    </div>
+
+    <div class="reviews-col col-right">
+      <div class="reviews-track">
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Н</div><div class="rc-name">Наталья</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Провели с Владимиром несколько занятий, первое впечатление приятное, Владимир контролирует выполнение домашнего задания, уточняет какие темы нужно подтянуть, к уроку готовится, что тоже очень важно. Занятия продолжаем на регулярной основе.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Д</div><div class="rc-name">Дарья</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Супер преподаватель. Легкий в общении, доступно объясняет. Все занятия проходят в игровой форме, интересно, причем для взрослого. Индивидуально подбирает темы, следует изначальному запросу по изучению языка. Спокойный, вежливый, доброжелательный. Всегда на связи, дает удобное время для занятий на выбор. Очень рекомендую!</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Е</div><div class="rc-name">Екатерина</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Прекрасный преподаватель. Сыну 11, занимался до этого только оффлайн без энтузиазма. Сейчас ждёт занятий! Владимир сумел найти подход через увлечения ребёнка. Доступно объясняет школьные темы, разбирают домашнее задание. Мне было это очень важно. Сын стал сам пытаться говорить, не боится пробовать, ошибаться, глаза горят. На уроках английского чувствует себя более уверенно, тянет руку, хочет отвечать. Спасибо огромное!</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">А</div><div class="rc-name">Ахмед</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Сначала удивился, что вместо учебника — тесты и задания на внимание. Думал, при чём тут английский. Но через пару занятий заметил, что стал увереннее говорить и реже переспрашивать. Необычно, но работает.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">А</div><div class="rc-name">Анастасия</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Меня удивило, что Владимир сначала спрашивал не про английский, а про режим и привычки. Обычно сразу дают темы и вперёд. А тут всё подстроилось под меня. Английский стал проще.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">О</div><div class="rc-name">Олег</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Относился к «нейроподходам» скептически, думал, модная штука. Но заметил, что перестал терять мысль и бояться говорить с ошибками. Владимир видит, где слабое место, и работает точечно.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">К</div><div class="rc-name">Константин</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Удивился, что на первом занятии вообще не было учебника — только задания на память и скорость. Думал, теряем время, но язык пошёл быстрее, чем на прошлых курсах. Теперь сам прошу такие задания.</p></div>
+        <!-- ДУБЛЬ -->
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Н</div><div class="rc-name">Наталья</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Провели с Владимиром несколько занятий, первое впечатление приятное, Владимир контролирует выполнение домашнего задания, уточняет какие темы нужно подтянуть, к уроку готовится, что тоже очень важно. Занятия продолжаем на регулярной основе.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Д</div><div class="rc-name">Дарья</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Супер преподаватель. Легкий в общении, доступно объясняет. Все занятия проходят в игровой форме, интересно, причем для взрослого. Индивидуально подбирает темы, следует изначальному запросу по изучению языка. Спокойный, вежливый, доброжелательный. Всегда на связи, дает удобное время для занятий на выбор. Очень рекомендую!</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">Е</div><div class="rc-name">Екатерина</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Прекрасный преподаватель. Сыну 11, занимался до этого только оффлайн без энтузиазма. Сейчас ждёт занятий! Владимир сумел найти подход через увлечения ребёнка. Доступно объясняет школьные темы, разбирают домашнее задание. Мне было это очень важно. Сын стал сам пытаться говорить, не боится пробовать, ошибаться, глаза горят. На уроках английского чувствует себя более уверенно, тянет руку, хочет отвечать. Спасибо огромное!</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">А</div><div class="rc-name">Ахмед</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Сначала удивился, что вместо учебника — тесты и задания на внимание. Думал, при чём тут английский. Но через пару занятий заметил, что стал увереннее говорить и реже переспрашивать. Необычно, но работает.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">А</div><div class="rc-name">Анастасия</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Меня удивило, что Владимир сначала спрашивал не про английский, а про режим и привычки. Обычно сразу дают темы и вперёд. А тут всё подстроилось под меня. Английский стал проще.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">О</div><div class="rc-name">Олег</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Относился к «нейроподходам» скептически, думал, модная штука. Но заметил, что перестал терять мысль и бояться говорить с ошибками. Владимир видит, где слабое место, и работает точечно.</p></div>
+        <div class="review-card"><div class="rc-head"><div class="rc-avatar">К</div><div class="rc-name">Константин</div><div class="rc-stars">★★★★★</div></div><p class="rc-text">Удивился, что на первом занятии вообще не было учебника — только задания на память и скорость. Думал, теряем время, но язык пошёл быстрее, чем на прошлых курсах. Теперь сам прошу такие задания.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 ПЛАШКИ -->
+  <div class="cards-zone" id="cardsZone">
+    <div class="doubt-card card-red" data-idx="0">
+      <div class="card-text">Лучше учебника ничего не придумали. Мы так учились — и дети так будут.</div>
+      <div class="battery-row">
+        <span class="battery-label">CHARGE</span>
+        <svg class="battery-svg" viewBox="0 0 76 28">
+          <rect class="bat-shell" x="2" y="4" width="64" height="20" rx="4"/>
+          <rect class="bat-tip" x="68" y="9" width="5" height="10" rx="2"/>
+          <rect class="bat-seg" x="6" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="18" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="30" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="42" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="54" y="8" width="8" height="12" rx="1.5"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="doubt-card card-blue" data-idx="1">
+      <div class="card-text">Все эти „нейрометодики“ — псевдонаука для тех, кто не умеет учить!</div>
+      <div class="battery-row">
+        <span class="battery-label">CHARGE</span>
+        <svg class="battery-svg" viewBox="0 0 76 28">
+          <rect class="bat-shell" x="2" y="4" width="64" height="20" rx="4"/>
+          <rect class="bat-tip" x="68" y="9" width="5" height="10" rx="2"/>
+          <rect class="bat-seg" x="6" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="18" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="30" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="42" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="54" y="8" width="8" height="12" rx="1.5"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="doubt-card card-violet" data-idx="2">
+      <div class="card-text">Тест личности — это гадание, которое путает и не помогает</div>
+      <div class="battery-row">
+        <span class="battery-label">CHARGE</span>
+        <svg class="battery-svg" viewBox="0 0 76 28">
+          <rect class="bat-shell" x="2" y="4" width="64" height="20" rx="4"/>
+          <rect class="bat-tip" x="68" y="9" width="5" height="10" rx="2"/>
+          <rect class="bat-seg" x="6" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="18" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="30" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="42" y="8" width="9" height="12" rx="1.5"/>
+          <rect class="bat-seg" x="54" y="8" width="8" height="12" rx="1.5"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- НЕЙРОН -->
+  <div class="svg-holder">
+    <svg class="logo-svg" viewBox="0 0 620 280" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="coreClip"><circle cx="0" cy="0" r="46"/></clipPath>
+      </defs>
+      <g id="logo-master">
+        <g id="neuron-wrap" transform="translate(150, 120)">
+          <g class="burst-group" fill="#8B26A8">
+            <path d="M 16.3,-92.6 Q 12.9,-15.3 88.3,-32.1 Q 19.7,3.5 72.0,60.4 Q 6.8,18.8 -16.3,92.6 Q -12.9,15.3 -88.3,32.1 Q -19.7,-3.5 -72.0,-60.4 Q -6.8,-18.8 16.3,-92.6 Z"/>
+          </g>
+          <g class="axon-group">
+            <path d="M 27,45 Q 32,55 38,64" fill="none" stroke="#8B26A8" stroke-width="15.5" stroke-linecap="round"/>
+            <path d="M 47,76 Q 55,84 64,90" fill="none" stroke="#8B26A8" stroke-width="15.5" stroke-linecap="round"/>
+            <path d="M 75,97 Q 82,101 89,103" fill="none" stroke="#8B26A8" stroke-width="15.5" stroke-linecap="round"/>
+            <path d="M 92,103 C 97,103 101,101 105,98" fill="none" stroke="#8B26A8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 105,98 C 103,90 103,83 107,76" fill="none" stroke="#8B26A8" stroke-width="3.6" stroke-linecap="round"/>
+            <circle class="synapse s1" cx="107.5" cy="74" r="5.4" fill="#8B26A8"/>
+            <path d="M 105,98 C 111,92 117,88 123,85" fill="none" stroke="#8B26A8" stroke-width="3.6" stroke-linecap="round"/>
+            <circle class="synapse s2" cx="125" cy="84" r="5.4" fill="#8B26A8"/>
+            <path d="M 105,98 C 112,101 120,105 127,109" fill="none" stroke="#8B26A8" stroke-width="3.6" stroke-linecap="round"/>
+            <circle class="synapse s3" cx="129" cy="110" r="5.4" fill="#8B26A8"/>
+            <path id="axon-path-ref" d="M 27,45 Q 37,60 47,76 Q 56,85 75,97 Q 84,102 92,103 C 97,103 101,101 105,98" fill="none" stroke="none"/>
+          </g>
+          <g class="core-group">
+            <circle cx="0" cy="0" r="46" fill="#8B26A8"/>
+            <g clip-path="url(#coreClip)">
+              <g transform="rotate(-25)">
+                <line x1="-60" y1="-60" x2="60" y2="60" stroke="#ffffff" stroke-width="13"/>
+                <line x1="60" y1="-60" x2="-60" y2="60" stroke="#ffffff" stroke-width="13"/>
+                <line x1="-60" y1="-53" x2="53" y2="60" stroke="#8B26A8" stroke-width="4"/>
+                <line x1="53" y1="-60" x2="-60" y2="53" stroke="#8B26A8" stroke-width="4"/>
+                <rect x="-12" y="-60" width="24" height="120" fill="#ffffff"/>
+                <rect x="-60" y="-12" width="120" height="24" fill="#ffffff"/>
+                <rect x="-4.5" y="-60" width="9" height="120" fill="#8B26A8"/>
+                <rect x="-60" y="-4.5" width="120" height="9" fill="#8B26A8"/>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g id="brand-title">
+          <text x="300" y="138" font-family="'Arial Rounded MT Bold', 'Nunito', 'Segoe UI', Tahoma, sans-serif" font-size="52" font-weight="900" fill="#F8FAFC" letter-spacing="0.5">NEURO LAB</text>
+        </g>
+      </g>
+    </svg>
+
+    <div class="neuro-name-box" id="neuroNameBox">
+      <input type="text" id="student-name-input" class="neuro-name-input" placeholder="Введите ваше имя" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="click-hint" id="clickHint">Нажми в любом месте экрана</div>
+  <button id="neuro-start-btn">Начать тестирование</button>
+</div>
+
+<!-- ================= ЭКРАН 2: ТЕСТ ЛИЧНОСТИ ================= -->
+<div id="personality-screen" class="test-screen theme-violet">
+  <div class="app-card" id="app">
+    <div id="start-stage">
+      <div class="intro-visual personality-visual">
+        <span class="pv-orbit pv-orbit-1"></span>
+        <span class="pv-orbit pv-orbit-2"></span>
+        <span class="pv-core"></span>
+        <span class="pv-node n1"></span>
+        <span class="pv-node n2"></span>
+        <span class="pv-node n3"></span>
+      </div>
+      <h1>Тест личности</h1>
+      <p>Небольшой тест, чтобы понять твои сильные стороны.</p>
+      <button class="btn" id="start-btn">Запустить</button>
+    </div>
+
+    <div id="info-stage">
+      <h1>Как отвечать?</h1>
+      <div class="info-box">
+        <h3>Не задумывайся слишком долго</h3>
+        <p>Под каждым вопросом будет <b>5 кружков</b>. Выбирай тот, который лучше всего подходит:</p>
+        <div class="info-example">
+          <span><div class="circle-demo"></div>1<br>Совсем нет</span>
+          <span><div class="circle-demo"></div>2<br>Скорее нет</span>
+          <span><div class="circle-demo filled"></div>3<br>Нейтрально</span>
+          <span><div class="circle-demo"></div>4<br>Скорее да</span>
+          <span><div class="circle-demo"></div>5<br>Точно да</span>
+        </div>
+        <p style="text-align: center; margin-bottom: 0; font-size: 13px;">Здесь нет правильных или неправильных ответов.</p>
+      </div>
+      <button class="btn" id="ready-btn">Я всё понял(а)</button>
+    </div>
+
+    <div id="question-stage">
+      <div class="progress-text" id="progress-text">Вопрос 1 из 35</div>
+      <div class="test-progress"><div class="test-progress-fill" id="personality-progress-fill"></div></div>
+      <div class="question-box" id="question-content"></div>
+      <div class="nav-row">
+        <button class="btn secondary" id="back-btn" type="button">Назад</button>
+        <button class="btn" id="next-btn" disabled>Далее</button>
+      </div>
+    </div>
+
+    <div id="results-stage">
+      <div class="completion-banner violet">
+        <div class="cb-dots"><span></span><span></span><span></span></div>
+        <div class="cb-title">Этап 1 завершён</div>
+        <div class="cb-sub">Личностный профиль сформирован</div>
+      </div>
+      <div class="result-title">Твои результаты</div>
+      <div id="archetype-container"></div>
+      <div id="results-list"></div>
+      <div class="open-answers-wrapper">
+        <div class="result-title" style="font-size: 18px; margin-bottom: 15px;">Твои ответы</div>
+        <div id="open-answers-list"></div>
+      </div>
+      <button class="btn" id="personality-next-btn" style="margin: 20px auto 0;">Далее: языковой тест</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ЭКРАН 4: ЯЗЫКОВОЙ ТЕСТ ================= -->
+<div id="language-screen" class="test-screen theme-red">
+  <div class="app-card">
+    <div class="lang-screen active" id="lang-screen-start">
+      <div class="intro-visual language-visual">
+        <span class="lv-bar"></span>
+        <span class="lv-bar"></span>
+        <span class="lv-bar"></span>
+        <span class="lv-bar"></span>
+        <span class="lv-bar"></span>
+      </div>
+      <h1>Языковой тест</h1>
+      <p>Тест подстраивается под ваши ответы. Если вы отвечаете правильно, вопросы становятся сложнее, чтобы точно определить ваш уровень от A1 до B2.</p>
+      <button class="btn" id="lang-start-btn">Начать</button>
+    </div>
+
+    <div class="lang-screen" id="lang-screen-quiz">
+      <div class="progress-bar"><div class="progress-fill" id="lang-progress-fill"></div></div>
+      <div class="step-indicator" id="lang-step-indicator">Вопрос 1</div>
+      <div class="question-box" id="lang-question-box">
+        <div class="question-text" id="lang-question-text">Загрузка...</div>
+        <div class="options-grid" id="lang-options-grid"></div>
+      </div>
+      <div class="nav-row">
+        <button class="btn secondary" id="lang-quiz-back-btn" type="button">Назад</button>
+        <button class="btn" id="lang-quiz-next-btn" type="button" disabled>Далее</button>
+      </div>
+    </div>
+
+    <div class="lang-screen" id="lang-screen-result">
+      <div class="completion-banner red">
+        <div class="cb-dots"><span></span><span></span><span></span></div>
+        <div class="cb-title">Этап 2 завершён</div>
+        <div class="cb-sub">Языковой уровень определён</div>
+      </div>
+      <h1>Ваш уровень</h1>
+      <div class="final-level" id="lang-final-level">A1</div>
+      <div class="level-desc" id="lang-level-desc"></div>
+      <div class="results-stats">
+        <p>Всего вопросов: <strong>20</strong></p>
+        <p>Правильных ответов: <span class="correct-text" id="lang-stat-correct">0</span></p>
+        <p>Неправильных ответов: <span class="wrong-text" id="lang-stat-wrong">0</span></p>
+      </div>
+      <button class="btn" id="lang-to-cognitive-btn">Далее: когнитивный тест</button>
+      <button class="btn secondary" id="lang-restart-btn" style="margin-top: 12px;">Пройти заново</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ЭКРАН 3: КОГНИТИВНЫЙ ТЕСТ ================= -->
+<div id="cognitive-screen" class="test-screen theme-blue">
+  <main class="app-card" id="window"></main>
+</div>
+
+<script>
+'use strict';
+
+window.NEURO_RESULTS = {
+  name: 'Аноним',
+  personality: null,
+  language: null,
+  cognitive: null
+};
+
+/* ================= ОБЩИЕ ХЕЛПЕРЫ ================= */
+const globalProgress = document.getElementById('global-progress');
+const themeOverlay = document.getElementById('theme-overlay');
+
+function showGlobalProgress() {
+  if (globalProgress) globalProgress.classList.add('show');
+}
+
+function setGlobalProgress(states) {
+  if (!globalProgress) return;
+  globalProgress.querySelectorAll('.gp-step').forEach(el => {
+    const s = Number(el.dataset.step);
+    el.classList.remove('done', 'active');
+    if (states[s]) el.classList.add(states[s]);
+  });
+}
+
+function transitionTo(fromEl, toEl, color, onMid) {
+  if (!themeOverlay) return;
+  themeOverlay.style.background = color;
+  themeOverlay.style.opacity = '1';
+  setTimeout(() => {
+    if (fromEl) fromEl.classList.remove('active');
+    if (toEl) {
+      toEl.classList.add('active');
+      toEl.scrollTop = 0;
+    }
+    if (onMid) onMid();
+    setTimeout(() => {
+      themeOverlay.style.opacity = '0';
+    }, 160);
+  }, 280);
+}
+
+/* ================= 1. NEURO LAB (НОВАЯ ОБЛОЖКА 8.8) ================= */
+(function() {
+  const neuroScreen = document.getElementById('neuro-screen');
+  const canvas = document.getElementById('fx-canvas');
+  const ctx = canvas.getContext('2d');
+  const neuronWrap = document.getElementById('neuron-wrap');
+  const logoMaster = document.getElementById('logo-master');
+  const brandTitle = document.getElementById('brand-title');
+  const neuroStartBtn = document.getElementById('neuro-start-btn');
+  const clickHint = document.getElementById('clickHint');
+  const neuroNameBox = document.getElementById('neuroNameBox');
+  const studentNameInput = document.getElementById('student-name-input');
+  const coreGroup = document.querySelector('.core-group');
+  const axonPathRef = document.getElementById('axon-path-ref');
+  const cards = Array.from(document.querySelectorAll('.doubt-card'));
+  const reviewsBg = document.getElementById('reviewsBg');
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = window.innerWidth < 760;
+
+  let activated = false;
+  let W = 0, H = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resizeCanvas() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  function getCenter(el) {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, r };
+  }
+
+  const particles = [];
+  const bolts = [];
+  const shockwaves = [];
+  const clouds = [];
+
+  let fxRunning = false;
+  let lastTime = performance.now();
+
+  function startFxLoop() {
+    if (fxRunning) return;
+    fxRunning = true;
+    lastTime = performance.now();
+    requestAnimationFrame(fxLoop);
+  }
+
+  function createBolt(x1, y1, x2, y2, life = 0.35, width = 2.4, color = '#fef08a') {
+    const pts = [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+    let offset = Math.hypot(x2 - x1, y2 - y1) * 0.22;
+    const iterations = 4;
+    let current = pts;
+    for (let it = 0; it < iterations; it++) {
+      const next = [];
+      for (let i = 0; i < current.length - 1; i++) {
+        const a = current[i], b = current[i + 1];
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const disp = (Math.random() - 0.5) * offset;
+        next.push(a, { x: mx + nx * disp, y: my + ny * disp });
+      }
+      next.push(current[current.length - 1]);
+      current = next;
+      offset *= 0.55;
+    }
+    bolts.push({ pts: current, life, maxLife: life, width, color });
+  }
+
+  function createShockwave(x, y, maxR, color = '#fde047', duration = 0.55, lineWidth = 3) {
+    shockwaves.push({ x, y, r: 10, maxR, color, life: duration, maxLife: duration, lineWidth });
+  }
+
+  function spawnSparks(x, y, count, color = '#fde047', speed = 160) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const sp = speed * (0.35 + Math.random() * 0.9);
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        life: 0.35 + Math.random() * 0.45,
+        maxLife: 0.8,
+        size: 1.2 + Math.random() * 2.4,
+        color
+      });
+    }
+  }
+
+  function launchPlasmaAt(startX, startY, targetEl, options, onArrive) {
+    const target = getCenter(targetEl);
+    clouds.push({
+      startX, startY,
+      endX: target.x,
+      endY: target.y,
+      t: 0,
+      duration: options.duration || 0.72,
+      arc: options.arc || 34,
+      size: options.size || 38,
+      onArrive,
+      called: false,
+      x: startX, y: startY,
+      boltTimer: 0,
+      sparkTimer: 0
+    });
+    startFxLoop();
+  }
+
+  function launchAxonBolt(onSynapseHit) {
+    const totalLen = axonPathRef.getTotalLength();
+    if (!totalLen) { if (onSynapseHit) onSynapseHit(); return; }
+    const m = axonPathRef.getScreenCTM();
+    if (!m) { if (onSynapseHit) onSynapseHit(); return; }
+
+    const duration = 0.62;
+    const start = performance.now();
+
+    function step(now) {
+      const t = Math.min(1, (now - start) / 1000 / duration);
+      const len = t * totalLen;
+
+      const pt1 = axonPathRef.getPointAtLength(Math.max(0, len - 10));
+      const pt2 = axonPathRef.getPointAtLength(len);
+      const x1 = m.a * pt1.x + m.c * pt1.y + m.e;
+      const y1 = m.b * pt1.x + m.d * pt1.y + m.f;
+      const x2 = m.a * pt2.x + m.c * pt2.y + m.e;
+      const y2 = m.b * pt2.x + m.d * pt2.y + m.f;
+
+      if (Math.random() < 0.8) {
+        createBolt(x1, y1, x2 + (Math.random() - 0.5) * 8, y2 + (Math.random() - 0.5) * 8, 0.18, 3, '#fef08a');
+      }
+      spawnSparks(x2, y2, 2, '#fde047', 55);
+      shockwaves.push({
+        x: x2, y: y2, r: 4, maxR: 16, color: '#fef08a',
+        life: 0.12, maxLife: 0.12, lineWidth: 2, fill: true
+      });
+
+      if (t < 1) requestAnimationFrame(step);
+      else if (onSynapseHit) onSynapseHit();
+    }
+    requestAnimationFrame(step);
+    startFxLoop();
+  }
+
+  function fxLoop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    ctx.clearRect(0, 0, W, H);
+
+    for (let i = clouds.length - 1; i >= 0; i--) {
+      const c = clouds[i];
+      c.t += dt / c.duration;
+      const t = Math.min(1, c.t);
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      c.x = c.startX + (c.endX - c.startX) * ease;
+      c.y = c.startY + (c.endY - c.startY) * ease - Math.sin(ease * Math.PI) * c.arc;
+
+      const grad = ctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, c.size);
+      grad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+      grad.addColorStop(0.35, 'rgba(250, 204, 21, 0.55)');
+      grad.addColorStop(0.7, 'rgba(234, 179, 8, 0.16)');
+      grad.addColorStop(1, 'rgba(234, 179, 8, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.size, 0, Math.PI * 2);
+      ctx.fill();
+
+      c.boltTimer -= dt;
+      if (c.boltTimer <= 0) {
+        c.boltTimer = 0.07;
+        const ang = Math.random() * Math.PI * 2;
+        const len = 16 + Math.random() * 20;
+        createBolt(c.x, c.y, c.x + Math.cos(ang) * len, c.y + Math.sin(ang) * len, 0.14, 1.8, '#fef08a');
+      }
+      c.sparkTimer -= dt;
+      if (c.sparkTimer <= 0) {
+        c.sparkTimer = 0.035;
+        spawnSparks(c.x, c.y, 2, '#fde047', 55);
+      }
+
+      if (c.t >= 1 && !c.called) {
+        c.called = true;
+        const { endX, endY, onArrive } = c;
+        clouds.splice(i, 1);
+        createShockwave(endX, endY, 75, '#fde047', 0.48, 3.5);
+        spawnSparks(endX, endY, 18, '#fef08a', 130);
+        if (onArrive) onArrive();
+      }
+    }
+
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      const b = bolts[i];
+      b.life -= dt;
+      if (b.life <= 0) { bolts.splice(i, 1); continue; }
+      const alpha = Math.max(0, b.life / b.maxLife);
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = b.color;
+
+      ctx.globalAlpha = alpha * 0.3;
+      ctx.lineWidth = b.width * 3.5;
+      ctx.beginPath();
+      b.pts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = b.width;
+      ctx.beginPath();
+      b.pts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const s = shockwaves[i];
+      s.life -= dt;
+      if (s.life <= 0) { shockwaves.splice(i, 1); continue; }
+      const t = 1 - s.life / s.maxLife;
+      const r = s.r + (s.maxR - s.r) * (1 - Math.pow(1 - t, 3));
+      const alpha = Math.max(0, 1 - t);
+      ctx.save();
+      if (s.fill) {
+        ctx.globalAlpha = alpha;
+        const g = ctx.createRadialGradient(s.x, s.y, 1, s.x, s.y, r);
+        g.addColorStop(0, 'rgba(254, 240, 138, 0.9)');
+        g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = s.color;
+        const lw = s.lineWidth * (1 - t * 0.5);
+
+        ctx.globalAlpha = alpha * 0.3;
+        ctx.lineWidth = lw * 3;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (clouds.length || bolts.length || particles.length || shockwaves.length) {
+      requestAnimationFrame(fxLoop);
+    } else {
+      fxRunning = false;
+      ctx.clearRect(0, 0, W, H);
+    }
+  }
+
+  /* ===== ВЗРЫВ ===== */
+  function shatterCard(card, themeColor, idx) {
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    const flash = document.createElement('div');
+    flash.className = 'shatter-flash';
+    flash.style.left = (cx - 80) + 'px';
+    flash.style.top = (cy - 80) + 'px';
+    flash.style.width = '160px';
+    flash.style.height = '160px';
+    flash.style.background = `radial-gradient(circle, ${themeColor} 0%, ${themeColor}88 35%, transparent 72%)`;
+    document.body.appendChild(flash);
+
+    const shapes = [
+      'polygon(0% 0%, 100% 20%, 70% 100%)',
+      'polygon(10% 0%, 100% 15%, 85% 90%, 5% 75%)',
+      'polygon(0% 30%, 80% 0%, 100% 100%)',
+      'polygon(0% 0%, 100% 50%, 40% 100%)',
+      'polygon(20% 0%, 100% 30%, 60% 100%, 0% 80%)',
+      'polygon(0% 10%, 90% 0%, 100% 90%, 10% 100%)',
+      'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
+      'polygon(0% 0%, 60% 0%, 100% 100%, 40% 100%)'
+    ];
+
+    const count = isMobile ? 8 : 10;
+    const shards = [];
+    for (let i = 0; i < count; i++) {
+      const rx = Math.random();
+      const ry = Math.random();
+      const px = rect.left + rx * rect.width;
+      const py = rect.top + ry * rect.height;
+
+      const w = 16 + Math.random() * 44;
+      const h = 12 + Math.random() * 32;
+
+      const dx = px - cx;
+      const dy = py - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const dirX = dx / dist;
+      const dirY = dy / dist;
+
+      const jitter = (Math.random() - 0.5) * 0.9;
+      const cos = Math.cos(jitter), sin = Math.sin(jitter);
+      const ndx = dirX * cos - dirY * sin;
+      const ndy = dirX * sin + dirY * cos;
+
+      const flyDist = 900 + Math.random() * 900;
+      const tx = ndx * flyDist;
+      const ty = ndy * flyDist + 350;
+
+      const rotation = (Math.random() - 0.5) * 1440;
+      const shape = shapes[Math.floor(Math.random() * shapes.length)];
+      const dur = 950 + Math.random() * 350;
+
+      const shard = document.createElement('div');
+      shard.className = 'shatter-shard';
+      shard.style.left = (px - w / 2) + 'px';
+      shard.style.top = (py - h / 2) + 'px';
+      shard.style.width = w + 'px';
+      shard.style.height = h + 'px';
+      shard.style.background = 'linear-gradient(160deg, rgb(24, 28, 44), rgb(11, 14, 22))';
+      shard.style.borderTop = `1.5px solid ${themeColor}`;
+      shard.style.borderLeft = `1.5px solid ${themeColor}`;
+      shard.style.clipPath = shape;
+      document.body.appendChild(shard);
+      shards.push({ el: shard, tx, ty, rotation, dur });
+
+      setTimeout(() => shard.remove(), dur + 250);
+    }
+
+    requestAnimationFrame(() => {
+      card.style.animation = 'none';
+      card.style.visibility = 'hidden';
+    });
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        flash.style.transition = 'opacity 0.45s ease-out, transform 0.45s ease-out';
+        flash.style.opacity = '0';
+        flash.style.transform = 'scale(2.6)';
+
+        shards.forEach(({ el, tx, ty, rotation, dur }) => {
+          el.style.transition = `transform ${dur}ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity ${dur * 0.6}ms ease-out ${dur * 0.4}ms`;
+          el.style.transform = `translate(${tx}px, ${ty}px) rotate(${rotation}deg) scale(0.55)`;
+          el.style.opacity = '0';
+        });
+      });
+    });
+
+    setTimeout(() => flash.remove(), 600);
+
+    setTimeout(() => {
+      createShockwave(cx, cy, 110, themeColor, 0.5, 3.5);
+      spawnSparks(cx, cy, 18, themeColor, 230);
+    }, idx * 40);
+  }
+
+  function getThemeColor(card) {
+    if (card.classList.contains('card-red')) return '#ef4444';
+    if (card.classList.contains('card-blue')) return '#38bdf8';
+    return '#c084fc';
+  }
+
+  function shakeScreen() {
+    if (reducedMotion) return;
+    neuroScreen.classList.remove('shaking');
+    void neuroScreen.offsetWidth;
+    neuroScreen.classList.add('shaking');
+    setTimeout(() => neuroScreen.classList.remove('shaking'), 320);
+  }
+
+  document.body.addEventListener('click', (e) => {
+    if (!neuroScreen || neuroScreen.classList.contains('fade-out')) return;
+    if (e.target === neuroStartBtn || e.target === studentNameInput || e.target.closest('#neuroNameBox') || activated) return;
+
+    activated = true;
+    clickHint.classList.add('hint-hidden');
+
+    const drainStep = 140;
+    const yellowAt = 350;
+    const redAt = 700;
+    const redBlinkAt = 850;
+    const tenseAt = 1100;
+    const shatterAt = 1200;
+    const plasmaAt = 1320;
+
+    const batteryCenters = new Map();
+    let plasmaArrived = 0;
+    let neuronActivated = false;
+
+    function onPlasmaArrive() {
+      plasmaArrived++;
+      if (plasmaArrived < 3) return;
+
+      coreGroup.classList.remove('core-absorb');
+      void coreGroup.offsetWidth;
+      coreGroup.classList.add('core-absorb');
+
+      const c = getCenter(coreGroup);
+      createShockwave(c.x, c.y, 85, '#fde047', 0.5, 3);
+      spawnSparks(c.x, c.y, 18, '#fef08a', 160);
+
+      activateNeuron(false);
+    }
+
+    function activateNeuron(skipAxon) {
+      if (neuronActivated) return;
+      neuronActivated = true;
+
+      neuronWrap.classList.add('activated');
+      const c = getCenter(coreGroup);
+      createShockwave(c.x, c.y, 165, '#c084fc', 0.7, 3);
+      spawnSparks(c.x, c.y, 26, '#e9d5ff', 190);
+
+      function doSynapses() {
+        const seq = [
+          { sel: '.s1', color: '#ef4444', delay: 0 },
+          { sel: '.s2', color: '#38bdf8', delay: 320 },
+          { sel: '.s3', color: '#c084fc', delay: 640 }
+        ];
+        seq.forEach(({ sel, color, delay }) => {
+          setTimeout(() => {
+            const el = document.querySelector(sel);
+            if (!el) return;
+            el.classList.add('flash-on');
+            const p = getCenter(el);
+            createShockwave(p.x, p.y, 48, color, 0.45, 2.5);
+            spawnSparks(p.x, p.y, 10, color, 100);
+
+            if (sel === '.s3') {
+              el.addEventListener('animationend', function onEnd() {
+                el.removeEventListener('animationend', onEnd);
+                neuronWrap.classList.add('blinking');
+              }, { once: true });
+            }
+          }, delay);
+        });
+      }
+
+      if (skipAxon) {
+        doSynapses();
+      } else {
+        setTimeout(() => launchAxonBolt(doSynapses), 450);
+      }
+    }
+
+    cards.forEach((card, idx) => {
+      const segs = Array.from(card.querySelectorAll('.bat-seg'));
+      const totalSegs = segs.length;
+      const themeColor = getThemeColor(card);
+
+      segs.forEach((seg, sIdx) => {
+        const reverseIdx = totalSegs - 1 - sIdx;
+        setTimeout(() => seg.classList.add('drained'), reverseIdx * drainStep);
+      });
+
+      setTimeout(() => card.classList.add('warn-yellow'), yellowAt);
+
+      setTimeout(() => {
+        card.classList.remove('warn-yellow');
+        card.classList.add('warn-red');
+      }, redAt);
+
+      setTimeout(() => {
+        card.classList.remove('warn-red');
+        card.classList.add('battery-red');
+      }, redBlinkAt);
+
+      if (reducedMotion) {
+        setTimeout(() => {
+          card.style.animation = 'none';
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0) scale(1)';
+          card.style.transition = 'opacity 0.4s ease';
+          requestAnimationFrame(() => { card.style.opacity = '0'; });
+        }, shatterAt);
+        return;
+      }
+
+      setTimeout(() => {
+        const batteryEl = card.querySelector('.battery-svg');
+        const bRect = batteryEl.getBoundingClientRect();
+        batteryCenters.set(card, {
+          x: bRect.left + bRect.width / 2,
+          y: bRect.top + bRect.height / 2
+        });
+
+        card.style.animation = 'none';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0) scale(1)';
+        card.style.transition = 'transform 0.12s ease-out, filter 0.12s ease-out';
+        requestAnimationFrame(() => {
+          card.style.transform = 'translateY(0) scale(1.04)';
+          card.style.filter = 'brightness(1.35)';
+        });
+      }, tenseAt);
+
+      setTimeout(() => {
+        shatterCard(card, themeColor, idx);
+      }, shatterAt);
+
+      setTimeout(() => {
+        const bc = batteryCenters.get(card) || getCenter(card);
+        createShockwave(bc.x, bc.y, 60, '#fde047', 0.4, 2.5);
+        spawnSparks(bc.x, bc.y, 12, '#fef08a', 170);
+
+        const plasmaOpts = [
+          { duration: 0.68, arc: 20, size: 32 },
+          { duration: 0.76, arc: 42, size: 38 },
+          { duration: 0.84, arc: 60, size: 44 }
+        ][idx] || { duration: 0.72, arc: 34, size: 38 };
+
+        launchPlasmaAt(bc.x, bc.y, coreGroup, plasmaOpts, onPlasmaArrive);
+      }, plasmaAt);
+    });
+
+    if (!reducedMotion) {
+      setTimeout(() => {
+        shakeScreen();
+        if (reviewsBg) reviewsBg.classList.add('paused');
+      }, shatterAt);
+      setTimeout(() => {
+        if (reviewsBg) reviewsBg.classList.remove('paused');
+      }, shatterAt + 1600);
+    }
+
+    if (reducedMotion) {
+      setTimeout(() => {
+        coreGroup.classList.remove('core-absorb');
+        void coreGroup.offsetWidth;
+        coreGroup.classList.add('core-absorb');
+        activateNeuron(true);
+      }, shatterAt + 500);
+    }
+
+    setTimeout(() => {
+      logoMaster.classList.add('shifted');
+      brandTitle.classList.add('show');
+      neuroNameBox.classList.add('show');
+      if (reviewsBg) reviewsBg.classList.add('show');
+    }, 4200);
+
+    setTimeout(() => neuroStartBtn.classList.add('show'), 5200);
+  });
+
+  neuroStartBtn.addEventListener('click', () => {
+    const typedName = studentNameInput.value.trim();
+    window.NEURO_RESULTS.name = typedName || 'Аноним';
+
+    neuroStartBtn.disabled = true;
+    showGlobalProgress();
+    setGlobalProgress(['active', null, null]);
+
+    neuroScreen.classList.add('fade-out');
+
+    setTimeout(() => {
+      neuroScreen.style.display = 'none';
+      const ps = document.getElementById('personality-screen');
+      ps.classList.add('active');
+      ps.scrollTop = 0;
+    }, 600);
+  });
+})();
+
+/* ================= 2. ТЕСТ ЛИЧНОСТИ ================= */
+(function() {
+  const standardQuestions = [
+    { text: 'склонный быть молчаливым', trait: 'E', reversed: true },
+    { text: 'сопереживающий и добросердечный', trait: 'A', reversed: false },
+    { text: 'склонный быть неорганизованным', trait: 'C', reversed: true },
+    { text: 'часто волнующийся, обо всем переживающий', trait: 'N', reversed: false },
+    { text: 'увлеченный живописью, музыкой или литературой', trait: 'O', reversed: false },
+    { text: 'доминирующий, ведущий себя по-лидерски', trait: 'E', reversed: false },
+    { text: 'порой бывающий грубым с окружающими', trait: 'A', reversed: true },
+    { text: 'с трудом приступающий к работе', trait: 'C', reversed: true },
+    { text: 'склонный к печали, депрессии', trait: 'N', reversed: false },
+    { text: 'мало интересующийся абстрактными идеями', trait: 'O', reversed: true },
+    { text: 'полный энергии', trait: 'E', reversed: false },
+    { text: 'склонный видеть в других людях только хорошее', trait: 'A', reversed: false },
+    { text: 'надежный, на меня всегда можно рассчитывать', trait: 'C', reversed: false },
+    { text: 'эмоционально стабильный, которого нелегко вывести из себя', trait: 'N', reversed: true },
+    { text: 'генерирующий новые идеи, оригинально мыслящий', trait: 'O', reversed: false },
+    { text: 'общительный, открытый', trait: 'E', reversed: false },
+    { text: 'может быть холодным и равнодушным', trait: 'A', reversed: true },
+    { text: 'прилежный и аккуратный', trait: 'C', reversed: false },
+    { text: 'расслабленный, хорошо справляющийся со стрессом', trait: 'N', reversed: true },
+    { text: 'мало интересующийся искусством', trait: 'O', reversed: true },
+    { text: 'предпочитающий, чтобы решения принимали другие', trait: 'E', reversed: true },
+    { text: 'относящийся к другим людям с уважением', trait: 'A', reversed: false },
+    { text: 'настойчивый, доводящий дело до конца', trait: 'C', reversed: false },
+    { text: 'гармоничный и довольный жизнью', trait: 'N', reversed: true },
+    { text: 'сложный, глубоко мыслящий', trait: 'O', reversed: false },
+    { text: 'пассивный, вялый', trait: 'E', reversed: true },
+    { text: 'склонный искать ошибки в поступках других людей', trait: 'A', reversed: true },
+    { text: 'бывает легкомысленным', trait: 'C', reversed: true },
+    { text: 'эмоциональный, неуравновешенный', trait: 'N', reversed: false },
+    { text: 'мыслящий шаблонно, стереотипно', trait: 'O', reversed: true }
+  ];
+
+  const openQuestions = [
+    'Вспомни что-нибудь из раннего детства: какая обычная вещь, звук, погода или персонаж тогда казались жуткими, а сейчас вызывают улыбку?',
+    'Что делают твои руки и ноги, когда задумываешься?',
+    'Какая мелочь почти всегда лежит у тебя в кармане?',
+    'Какой один цвет ты выбираешь чаще, когда покупаешь вещи для себя?',
+    'Какая фигура больше нравится? (например: круг, ромб, треугольник)'
+  ];
+
+  const traitNames = { E: 'Энергия', A: 'Теплота', C: 'Порядок', N: 'Чувствительность', O: 'Любознательность' };
+
+  const archetypeDB = {
+    E: { en: 'THE LEADER', ru: 'Лидер', img: 'leader.jpg', desc: 'Вы прирожденный вдохновитель, который заряжает окружающих своей энергией.' },
+    A: { en: 'THE GUARDIAN', ru: 'Защитник', img: 'guardian.jpg', desc: 'Ваша главная сила — в эмпатии и заботе. Вы всегда готовы прийти на помощь.' },
+    C: { en: 'THE STRATEGIST', ru: 'Стратег', img: 'strategist.jpg', desc: 'Вы обладаете ясным умом и отличными организаторскими способностями.' },
+    O: { en: 'THE CREATOR', ru: 'Творец', img: 'creator.jpg', desc: 'Ваш ум полон идей и нестандартных решений. Вы любите эксперименты.' },
+    EA: { en: 'THE DIPLOMAT', ru: 'Дипломат', img: 'diplomat.jpg', desc: 'Вы сочетаете лидерские качества с умением слышать других.' },
+    EC: { en: 'THE COMMANDER', ru: 'Командир', img: 'commander.jpg', desc: 'Вы эффективны и решительны. Сочетание драйва и дисциплины.' },
+    EO: { en: 'THE ADVENTURER', ru: 'Искатель приключений', img: 'adventurer.jpg', desc: 'Вам нужны драйв и новые горизонты. Вы ищете новые вызовы.' },
+    AC: { en: 'THE MENTOR', ru: 'Наставник', img: 'mentor.jpg', desc: 'Вы мудрый и терпеливый проводник. Вы умеете направлять и делиться знаниями.' },
+    AO: { en: 'THE EXPLORER', ru: 'Исследователь', img: 'explorer.jpg', desc: 'Вам интересно изучать мир и людей через призму понимания.' },
+    CO: { en: 'THE ARCHITECT', ru: 'Архитектор', img: 'architect.jpg', desc: 'Вы любите создавать сложные системы и придумывать новое.' }
+  };
+
+  let allQuestions = [];
+  let sIdx = 0, oIdx = 0;
+  for (let i = 0; i < 35; i++) {
+    if ((i === 5 || i === 11 || i === 17 || i === 23 || i === 29) && oIdx < 5) {
+      allQuestions.push({ type: 'open', id: i + 1, text: openQuestions[oIdx++] });
+    } else {
+      allQuestions.push({ type: 'standard', id: i + 1, ...standardQuestions[sIdx++] });
+    }
+  }
+
+  let currentQ = 0;
+  let answers = {};
+  let swapping = false;
+
+  const startStage = document.getElementById('start-stage');
+  const infoStage = document.getElementById('info-stage');
+  const questionStage = document.getElementById('question-stage');
+  const resultsStage = document.getElementById('results-stage');
+  const questionContent = document.getElementById('question-content');
+  const progressText = document.getElementById('progress-text');
+  const progressFill = document.getElementById('personality-progress-fill');
+  const nextBtn = document.getElementById('next-btn');
+  const backBtn = document.getElementById('back-btn');
+
+  document.getElementById('start-btn').addEventListener('click', () => {
+    startStage.style.display = 'none';
+    infoStage.style.display = 'flex';
+  });
+
+  document.getElementById('ready-btn').addEventListener('click', () => {
+    infoStage.style.display = 'none';
+    questionStage.style.display = 'flex';
+    renderQuestion();
+    questionContent.classList.add('q-enter');
+    setTimeout(() => questionContent.classList.remove('q-enter'), 360);
+  });
+
+  function swapQuestion(updateFn) {
+    if (swapping) return;
+    swapping = true;
+    questionContent.classList.add('q-leave');
+    setTimeout(() => {
+      updateFn();
+      questionContent.classList.remove('q-leave');
+      questionContent.classList.add('q-enter');
+      setTimeout(() => {
+        questionContent.classList.remove('q-enter');
+        swapping = false;
+      }, 320);
+    }, 200);
+  }
+
+  function renderQuestion() {
+    const q = allQuestions[currentQ];
+    progressText.textContent = `Вопрос ${q.id} из 35`;
+    if (progressFill) progressFill.style.width = `${((currentQ + 1) / 35) * 100}%`;
+
+    nextBtn.textContent = currentQ === 34 ? 'Завершить' : 'Далее';
+    nextBtn.disabled = true;
+    backBtn.disabled = currentQ === 0;
+
+    if (q.type === 'standard') {
+      questionContent.innerHTML = `
+        <div class="question-text">${q.text}</div>
+        <div class="radio-group">
+          ${[1, 2, 3, 4, 5].map(val => `
+            <label>
+              <input type="radio" name="q${q.id}" value="${val}" ${answers[q.id] === val ? 'checked' : ''}>
+              <span class="opt-num">${val}</span>
+            </label>
+          `).join('')}
+        </div>
+      `;
+
+      if (answers[q.id]) nextBtn.disabled = false;
+
+      document.querySelectorAll(`input[name="q${q.id}"]`).forEach(input => {
+        input.addEventListener('change', (e) => {
+          answers[q.id] = parseInt(e.target.value, 10);
+          nextBtn.disabled = false;
+        });
+      });
+
+    } else if (q.type === 'open') {
+      questionContent.innerHTML = `
+        <div class="question-text">${q.text}</div>
+        <div class="text-input-group" style="margin-top: 20px;">
+          <textarea id="open-${q.id}" placeholder="Напиши свой ответ здесь..." oninput="this.style.height = '';this.style.height = this.scrollHeight + 'px'">${answers[q.id] || ''}</textarea>
+        </div>
+      `;
+
+      const textarea = document.getElementById(`open-${q.id}`);
+      if (answers[q.id] && answers[q.id].trim().length > 1) nextBtn.disabled = false;
+
+      textarea.addEventListener('input', (e) => {
+        answers[q.id] = e.target.value;
+        nextBtn.disabled = e.target.value.trim().length <= 1;
+      });
+    }
+  }
+
+  backBtn.addEventListener('click', () => {
+    if (currentQ <= 0 || swapping) return;
+    swapQuestion(() => {
+      currentQ--;
+      renderQuestion();
+    });
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (swapping) return;
+    if (currentQ < 34) {
+      swapQuestion(() => {
+        currentQ++;
+        renderQuestion();
+      });
+    } else {
+      showResults();
+    }
+  });
+
+  function determineArchetype(scores) {
+    const traits = [
+      { key: 'E', val: scores.E },
+      { key: 'A', val: scores.A },
+      { key: 'C', val: scores.C },
+      { key: 'O', val: scores.O }
+    ];
+    traits.sort((a, b) => b.val - a.val);
+
+    if (traits[0].val - traits[1].val >= 4) {
+      return traits[0].key;
+    } else {
+      const k1 = traits[0].key;
+      const k2 = traits[1].key;
+      const combo1 = k1 + k2;
+      const combo2 = k2 + k1;
+      if (archetypeDB[combo1]) return combo1;
+      if (archetypeDB[combo2]) return combo2;
+      return k1;
+    }
+  }
+
+  function getArchetypeHTML(data) {
+    return `
+      <div class="archetype-card">
+        <div class="archetype-text-block">
+          <div class="archetype-title">${data.en}</div>
+          <div class="archetype-title-ru">${data.ru}</div>
+          <div class="archetype-desc">${data.desc}</div>
+        </div>
+        <div class="archetype-img-container">
+          <img src="${data.img}" class="archetype-img" alt="${data.ru}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <div class="archetype-placeholder">
+            🖼️<br>Нет файла<br><b>${data.img}</b>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function showResults() {
+    questionStage.style.display = 'none';
+    resultsStage.style.display = 'block';
+
+    const scores = { E: 0, A: 0, C: 0, N: 0, O: 0 };
+    allQuestions.forEach(q => {
+      if (q.type === 'standard') {
+        const val = answers[q.id] || 3;
+        const finalVal = q.reversed ? (6 - val) : val;
+        scores[q.trait] += finalVal;
+      }
+    });
+
+    const archKey = determineArchetype(scores);
+    const data = archetypeDB[archKey];
+
+    const openAnswersText = {};
+    allQuestions.forEach(q => {
+      if (q.type === 'open') openAnswersText[q.text] = answers[q.id] || '';
+    });
+
+    window.NEURO_RESULTS.personality = {
+      archetypeKey: archKey,
+      titleEn: data.en,
+      titleRu: data.ru,
+      traits: scores,
+      openAnswers: openAnswersText
+    };
+
+    const archetypeContainer = document.getElementById('archetype-container');
+    archetypeContainer.innerHTML = getArchetypeHTML(data);
+
+    const resultsList = document.getElementById('results-list');
+    resultsList.innerHTML = '';
+
+    Object.keys(scores).forEach(trait => {
+      const maxScore = 30;
+      const percent = Math.round((scores[trait] / maxScore) * 100);
+      let levelText = 'Средний';
+      if (percent >= 70) levelText = 'Высокий';
+      if (percent <= 30) levelText = 'Низкий';
+
+      resultsList.innerHTML += `
+        <div class="result-item">
+          <div class="result-header">
+            <span>${traitNames[trait]}</span>
+            <span>${scores[trait]} / 30 (${levelText})</span>
+          </div>
+          <div class="result-bar">
+            <div class="result-fill" style="width: ${percent}%"></div>
+          </div>
+        </div>
+      `;
+    });
+
+    const openAnswersList = document.getElementById('open-answers-list');
+    openAnswersList.innerHTML = '';
+    allQuestions.forEach(q => {
+      if (q.type === 'open') {
+        openAnswersList.innerHTML += `
+          <div class="open-answer-item">
+            <strong>${q.id}. ${q.text}</strong>
+            ${answers[q.id] || '<i>Нет ответа</i>'}
+          </div>
+        `;
+      }
+    });
+
+    setGlobalProgress(['done', null, null]);
+  }
+
+  document.getElementById('personality-next-btn').addEventListener('click', () => {
+    const from = document.getElementById('personality-screen');
+    const to = document.getElementById('language-screen');
+    transitionTo(from, to, '#D81B60', () => {
+      setGlobalProgress(['done', 'active', null]);
+    });
+  });
+})();
+
+/* ================= 3. ЯЗЫКОВОЙ ТЕСТ ================= */
+(function() {
+  const questionBank = [
+    { level: 'A1', q: 'She ___ a doctor.', options: ['am', 'is', 'are', 'be'], answer: 1 },
+    { level: 'A1', q: 'I have two ___.', options: ['cat', 'cats', 'cates', 'catz'], answer: 1 },
+    { level: 'A1', q: 'Where ___ you from?', options: ['is', 'am', 'are', 'do'], answer: 2 },
+    { level: 'A1', q: 'This is my brother. ___ name is Tom.', options: ['His', 'Her', 'My', 'Your'], answer: 0 },
+    { level: 'A1', q: 'I ___ like coffee.', options: ["don't", "doesn't", "am not", "not"], answer: 0 },
+    { level: 'A2', q: 'Yesterday I ___ to the cinema.', options: ['go', 'went', 'gone', 'going'], answer: 1 },
+    { level: 'A2', q: 'She is ___ than her sister.', options: ['tall', 'taller', 'the tallest', 'more tall'], answer: 1 },
+    { level: 'A2', q: 'I ___ in London for 3 years.', options: ['live', 'lived', 'have lived', 'am living'], answer: 2 },
+    { level: 'A2', q: 'We ___ to the park tomorrow if it is sunny.', options: ['go', 'will go', 'went', 'have gone'], answer: 1 },
+    { level: 'A2', q: 'There isn\'t ___ milk in the fridge.', options: ['some', 'any', 'many', 'a'], answer: 1 },
+    { level: 'B1', q: 'I ___ TV when the phone rang.', options: ['watched', 'was watching', 'am watching', 'have watched'], answer: 1 },
+    { level: 'B1', q: 'He asked me where I ___.', options: ['live', 'lived', 'do live', 'am living'], answer: 1 },
+    { level: 'B1', q: 'If I ___ you, I would apply for that job.', options: ['am', 'was', 'were', 'be'], answer: 2 },
+    { level: 'B1', q: 'You ___ smoke here. It is forbidden.', options: ["don't have to", "mustn't", "shouldn't have", "needn't"], answer: 1 },
+    { level: 'B1', q: 'The film was so ___ that I fell asleep.', options: ['boring', 'bored', 'bore', 'bores'], answer: 0 },
+    { level: 'B2', q: 'By the time we arrived, the movie ___.', options: ['started', 'has started', 'had started', 'was starting'], answer: 2 },
+    { level: 'B2', q: 'She suggested ___ a new restaurant.', options: ['to try', 'trying', 'try', 'tried'], answer: 1 },
+    { level: 'B2', q: 'I wish I ___ more time to prepare.', options: ['have', 'had', 'will have', 'would have'], answer: 1 },
+    { level: 'B2', q: 'The book, ___ was written in 1920, is still popular.', options: ['who', 'which', 'that', 'what'], answer: 1 },
+    { level: 'B2', q: 'He is used to ___ up early.', options: ['get', 'getting', 'got', 'gets'], answer: 1 }
+  ];
+
+  let currentLevel = 'A1';
+  let correctStreak = 0;
+  let wrongStreak = 0;
+  let correctCount = 0;
+  let wrongCount = 0;
+  let askedQuestions = [];
+  let currentQuestion = null;
+  let currentRecord = null;
+  let selectedOption = null;
+  let history = [];
+  let langSwapping = false;
+  const levels = ['A1', 'A2', 'B1', 'B2'];
+
+  const langScreenStart = document.getElementById('lang-screen-start');
+  const langScreenQuiz = document.getElementById('lang-screen-quiz');
+  const langScreenResult = document.getElementById('lang-screen-result');
+  const langProgressFill = document.getElementById('lang-progress-fill');
+  const langStepIndicator = document.getElementById('lang-step-indicator');
+  const langQuestionBox = document.getElementById('lang-question-box');
+  const langQuestionText = document.getElementById('lang-question-text');
+  const langOptionsGrid = document.getElementById('lang-options-grid');
+  const langBackBtn = document.getElementById('lang-quiz-back-btn');
+  const langNextBtn = document.getElementById('lang-quiz-next-btn');
+
+  function showLangScreen(screen) {
+    document.querySelectorAll('#language-screen .lang-screen').forEach(s => s.classList.remove('active'));
+    screen.classList.add('active');
+  }
+
+  function startLanguageTest() {
+    currentLevel = 'A1';
+    correctStreak = 0;
+    wrongStreak = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    askedQuestions = [];
+    currentQuestion = null;
+    currentRecord = null;
+    selectedOption = null;
+    history = [];
+    showLangScreen(langScreenQuiz);
+    nextLanguageQuestion();
+    setGlobalProgress(['done', 'active', null]);
+  }
+
+  function nextLanguageQuestion() {
+    if (askedQuestions.length >= 20) {
+      finishLangTest();
+      return;
+    }
+
+    let pool = questionBank.filter(q => q.level === currentLevel && !askedQuestions.includes(q));
+
+    if (pool.length === 0) {
+      const currentIndex = levels.indexOf(currentLevel);
+      for (let i = currentIndex - 1; i >= 0; i--) {
+        pool = questionBank.filter(q => q.level === levels[i] && !askedQuestions.includes(q));
+        if (pool.length > 0) break;
+      }
+      if (pool.length === 0) {
+        for (let i = currentIndex + 1; i < levels.length; i++) {
+          pool = questionBank.filter(q => q.level === levels[i] && !askedQuestions.includes(q));
+          if (pool.length > 0) break;
+        }
+      }
+    }
+
+    if (pool.length === 0) {
+      finishLangTest();
+      return;
+    }
+
+    currentQuestion = pool[Math.floor(Math.random() * pool.length)];
+    askedQuestions.push(currentQuestion);
+    selectedOption = null;
+    currentRecord = {
+      question: currentQuestion,
+      selectedIndex: null,
+      preState: {
+        currentLevel,
+        correctStreak,
+        wrongStreak,
+        correctCount,
+        wrongCount,
+        askedBefore: askedQuestions.slice(0, -1)
+      }
+    };
+
+    renderLangQuestion();
+    langQuestionBox.classList.add('q-enter');
+    setTimeout(() => langQuestionBox.classList.remove('q-enter'), 360);
+  }
+
+  function renderLangQuestion() {
+    const total = 20;
+    const current = askedQuestions.length;
+
+    if (langProgressFill) langProgressFill.style.width = `${(current / total) * 100}%`;
+    langStepIndicator.textContent = `Вопрос ${current} из ${total}`;
+    langQuestionText.textContent = currentQuestion.q;
+    langOptionsGrid.innerHTML = '';
+
+    currentQuestion.options.forEach((opt, index) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option-btn' + (selectedOption === index ? ' selected' : '');
+      btn.textContent = opt;
+      btn.onclick = () => {
+        if (langSwapping) return;
+        selectedOption = index;
+        if (currentRecord) currentRecord.selectedIndex = index;
+        langOptionsGrid.querySelectorAll('.option-btn').forEach((b, i) => {
+          b.classList.toggle('selected', i === index);
+        });
+        langNextBtn.disabled = false;
+      };
+      langOptionsGrid.appendChild(btn);
+    });
+
+    langBackBtn.disabled = history.length === 0;
+    langNextBtn.disabled = selectedOption === null;
+  }
+
+  function swapLangQuestion(updateFn) {
+    if (langSwapping) return;
+    langSwapping = true;
+    langQuestionBox.classList.add('q-leave');
+    setTimeout(() => {
+      updateFn();
+      langQuestionBox.classList.remove('q-leave');
+      langQuestionBox.classList.add('q-enter');
+      setTimeout(() => {
+        langQuestionBox.classList.remove('q-enter');
+        langSwapping = false;
+      }, 320);
+    }, 200);
+  }
+
+  function applyCurrentLanguageAnswer() {
+    if (!currentRecord) return;
+    const q = currentRecord.question;
+    const isCorrect = currentRecord.selectedIndex === q.answer;
+
+    if (isCorrect) {
+      correctCount++;
+      correctStreak++;
+      wrongStreak = 0;
+      if (correctStreak >= 2) {
+        const currentIndex = levels.indexOf(currentLevel);
+        if (currentIndex < levels.length - 1) currentLevel = levels[currentIndex + 1];
+        correctStreak = 0;
+      }
+    } else {
+      wrongCount++;
+      wrongStreak++;
+      correctStreak = 0;
+      if (wrongStreak >= 1) {
+        const currentIndex = levels.indexOf(currentLevel);
+        if (currentIndex > 0) currentLevel = levels[currentIndex - 1];
+        wrongStreak = 0;
+      }
+    }
+  }
+
+  langNextBtn.addEventListener('click', () => {
+    if (selectedOption === null || langSwapping) return;
+    swapLangQuestion(() => {
+      applyCurrentLanguageAnswer();
+      history.push(currentRecord);
+      nextLanguageQuestion();
+    });
+  });
+
+  langBackBtn.addEventListener('click', () => {
+    if (history.length === 0 || langSwapping) return;
+    swapLangQuestion(() => {
+      const rec = history.pop();
+      currentLevel = rec.preState.currentLevel;
+      correctStreak = rec.preState.correctStreak;
+      wrongStreak = rec.preState.wrongStreak;
+      correctCount = rec.preState.correctCount;
+      wrongCount = rec.preState.wrongCount;
+      askedQuestions = [...rec.preState.askedBefore, rec.question];
+      currentQuestion = rec.question;
+      currentRecord = rec;
+      selectedOption = rec.selectedIndex;
+      renderLangQuestion();
+    });
+  });
+
+  function finishLangTest() {
+    showLangScreen(langScreenResult);
+
+    const finalLevelEl = document.getElementById('lang-final-level');
+    const descEl = document.getElementById('lang-level-desc');
+    finalLevelEl.textContent = currentLevel;
+
+    const descriptions = {
+      'A1': 'Начальный уровень. Понимаете знакомые слова и простые фразы.',
+      'A2': 'Элементарный уровень. Можете общаться на простые повседневные темы.',
+      'B1': 'Средний уровень. Справляетесь с большинством ситуаций в путешествиях и можете объяснить свою точку зрения.',
+      'B2': 'Выше среднего. Свободно общаетесь на большинство тем, понимаете сложные тексты.'
+    };
+
+    descEl.textContent = descriptions[currentLevel] || 'Ваш уровень определен!';
+    document.getElementById('lang-stat-correct').textContent = correctCount;
+    document.getElementById('lang-stat-wrong').textContent = wrongCount;
+
+    window.NEURO_RESULTS.language = {
+      level: currentLevel,
+      correct: correctCount,
+      wrong: wrongCount,
+      total: askedQuestions.length
+    };
+
+    setGlobalProgress(['done', 'done', null]);
+  }
+
+  document.getElementById('lang-start-btn').addEventListener('click', startLanguageTest);
+
+  document.getElementById('lang-to-cognitive-btn').addEventListener('click', () => {
+    const from = document.getElementById('language-screen');
+    const to = document.getElementById('cognitive-screen');
+    transitionTo(from, to, '#0B1120', () => {
+      setGlobalProgress(['done', 'done', 'active']);
+    });
+  });
+
+  document.getElementById('lang-restart-btn').addEventListener('click', () => {
+    showLangScreen(langScreenStart);
+    setGlobalProgress(['done', 'active', null]);
+  });
+})();
+
+/* ================= 4. КОГНИТИВНЫЙ ТЕСТ ================= */
+(function() {
+  const win = document.getElementById('window');
+  let finalScores, schulteDetails, stroopDetails, corsiDetails, digitDetails, gonogoDetails,
+      deadlineDetails, chronoChoice;
+  let epoch = 0;
+  const timers = new Set();
+  const now = () => performance.now();
+  const clamp = (n, min = 0, max = 100) => Math.max(min, Math.min(max, n));
+
+  function shuffle(a) {
+    a = [...a];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function later(fn, ms) {
+    const e = epoch;
+    const id = setTimeout(() => {
+      timers.delete(id);
+      if (e === epoch) fn();
+    }, ms);
+    timers.add(id);
+    return id;
+  }
+
+  function clearLater(id) { clearTimeout(id); timers.delete(id); }
+
+  function screen(html) {
+    epoch++;
+    for (const id of timers) clearTimeout(id);
+    timers.clear();
+    win.innerHTML = html;
+    win.classList.remove('screen-anim');
+    void win.offsetWidth;
+    win.classList.add('screen-anim');
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  function bind(id, fn) {
+    const el = $(id);
+    if (el) el.addEventListener('click', fn, { once: true });
+  }
+
+  function heading(n, name) {
+    return `<div class="step-label">Этап ${n} / 7</div><h1>${name}</h1><div class="stage-progress"><div class="stage-progress-fill" style="width:${(n / 7) * 100}%"></div></div>`;
+  }
+
+  function intro(n, name, description, start, extra = '') {
+    screen(`${heading(n, name)}<p>${description}</p>${extra}<button class="btn" id="start">Старт</button>`);
+    bind('start', start);
+  }
+
+  function reset() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    finalScores = { schulte: null, stroop: null, corsi: null, digit: null, gonogo: null, deadline: null, chrono: null };
+    schulteDetails = { time: 0, errors: 0, finalSec: 0 };
+    stroopDetails = { avgTime: null, errors: 0 };
+    corsiDetails = { maxLength: null };
+    digitDetails = { maxLength: null, skipped: false };
+    gonogoDetails = { hits: 0, errors: 0, misses: 0, accuracy: 0, greenTotal: 0, redTotal: 0 };
+    deadlineDetails = { t1: 0, t2: 0, limit: 0, errors1: 0, errors: 0, success: false };
+    chronoChoice = null;
+
+    screen(
+      `<div class="intro-visual cognitive-visual">
+         <span class="cv-pulse"></span>
+         <span class="cv-dot d1"></span>
+         <span class="cv-dot d2"></span>
+         <span class="cv-dot d3"></span>
+       </div>
+       <h1>КОГНИТИВНЫЙ ТЕСТ</h1>
+       <p>7 заданий для знакомства с особенностями выполнения учебных задач. В программе есть задания на скорость и с неожиданными условиями.</p>
+       <button class="btn" id="begin">Запустить</button>`
+    );
+    bind('begin', () => runStep('schulte_intro'));
+  }
+
+  function runStep(step) {
+    switch (step) {
+      case 'schulte_intro': return intro(1, 'ФОКУС', 'Найди числа от 1 до 25 строго по порядку.', runSchulte);
+      case 'stroop_intro': return intro(2, 'ПЕРЕКЛЮЧЕНИЕ', 'Жми на ЦВЕТ букв, а не на слово. 20 карточек.', runStroop);
+      case 'corsi_intro': return intro(3, 'ПОРЯДОК', 'Запомни порядок вспышек блоков и повтори его кликами.', runCorsi);
+      case 'digit_intro': return intro(4, 'АУДИО-ПАМЯТЬ', 'Слушай цифры и введи их в обратном порядке. Цифры на экране не показываются.', runDigit, '<p>Проверь, что звук включён.</p>');
+      case 'gonogo_intro': return intro(5, 'ИМПУЛЬС', 'Зелёный круг — жми КЛИК. Красный — не жми. 20 раундов.', runGoNoGo);
+      case 'deadline_intro': return intro(6, 'ДАВЛЕНИЕ', 'Собери предложение из слов. Кликай по словам внизу, чтобы поставить их в слоты.', runDeadline);
+      case 'chrono_intro': return runChrono();
+    }
+  }
+
+  function runSchulte() {
+    let target = 1, errors = 0;
+    screen(`${heading(1, 'ФОКУС')}<div style="font-weight:bold;color:#38bdf8" id="s-t">Ищи: 1</div><div class="schulte-grid" id="s-g"></div>`);
+    const grid = $('s-g');
+    let start;
+    for (const n of shuffle(Array.from({ length: 25 }, (_, i) => i + 1))) {
+      const c = document.createElement('button');
+      c.className = 'schulte-cell';
+      c.textContent = n;
+      c.onclick = () => {
+        if (n === target) {
+          c.classList.remove('wrong');
+          c.classList.add('done');
+          c.disabled = true;
+          target++;
+          if (target > 25) {
+            const sec = (now() - start) / 1000, penalty = sec + errors * 3;
+            Object.assign(schulteDetails, { time: sec, errors, finalSec: penalty });
+            finalScores.schulte = clamp(Math.round(130 - penalty));
+            runStep('stroop_intro');
+          } else {
+            $('s-t').textContent = `Ищи: ${target}`;
+          }
+        } else {
+          errors++;
+          c.classList.add('wrong');
+          later(() => c.classList.remove('wrong'), 250);
+        }
+      };
+      grid.append(c);
+    }
+    start = now();
+  }
+
+  function runStroop() {
+    const colors = [
+      { t: 'СИНИЙ', c: '#ef4444', r: 'Красный' },
+      { t: 'КРАСНЫЙ', c: '#22c55e', r: 'Зелёный' },
+      { t: 'ЗЕЛЁНЫЙ', c: '#3b82f6', r: 'Синий' },
+      { t: 'ЖЁЛТЫЙ', c: '#eab308', r: 'Жёлтый' },
+      { t: 'ФИОЛЕТОВЫЙ', c: '#22c55e', r: 'Зелёный' }
+    ];
+    const q = shuffle(Array.from({ length: 20 }, (_, i) => colors[i % colors.length]));
+    let idx = 0, errors = 0, reactionTimes = [];
+
+    function showQ() {
+      if (idx === q.length) {
+        const avg = reactionTimes.length
+          ? Math.round(reactionTimes.reduce((a, b) => a + b, 0) / reactionTimes.length)
+          : null;
+        Object.assign(stroopDetails, { avgTime: avg, errors });
+        finalScores.stroop = clamp(Math.round(clamp(100 - ((avg ?? 1500) - 650) * .08) - errors * 5));
+        return runStep('corsi_intro');
+      }
+      const item = q[idx];
+      screen(
+        `${heading(2, 'ПЕРЕКЛЮЧЕНИЕ')}<p>Жми цвет букв! (${idx + 1}/20)</p>
+         <div class="stroop-word" style="color:${item.c}">${item.t}</div>
+         <div class="stroop-options">
+           ${['Красный', 'Зелёный', 'Синий', 'Жёлтый'].map(c => `<button class="stroop-btn">${c}</button>`).join('')}
+         </div>`
+      );
+      const start = now();
+      let answered = false;
+      win.querySelectorAll('.stroop-btn').forEach(b => b.onclick = () => {
+        if (answered) return;
+        answered = true;
+        if (b.textContent === item.r) reactionTimes.push(now() - start);
+        else errors++;
+        idx++;
+        showQ();
+      });
+    }
+    showQ();
+  }
+
+  function runCorsi() {
+    let length = 3, maxPassed = 0;
+    screen(`${heading(3, 'ПОРЯДОК')}<p id="cmsg">Запомни порядок вспышек!</p><div class="corsi-grid" id="c-g"></div>`);
+    const g = $('c-g');
+    for (let i = 0; i < 9; i++) {
+      const b = document.createElement('button');
+      b.className = 'corsi-block';
+      b.setAttribute('aria-label', `Блок ${i + 1}`);
+      b.disabled = true;
+      g.append(b);
+    }
+    const blocks = [...g.children];
+
+    function finish() {
+      corsiDetails.maxLength = maxPassed;
+      finalScores.corsi = clamp(Math.round(maxPassed * 12.5));
+      runStep('digit_intro');
+    }
+
+    function startRound() {
+      const path = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, length);
+      $('cmsg').textContent = `Запомни порядок вспышек (${length} блоков)!`;
+      blocks.forEach(b => { b.disabled = true; b.className = 'corsi-block'; b.onclick = null; });
+      let i = 0;
+      function flash() {
+        if (i === path.length) { userTurn(path); return; }
+        const b = blocks[path[i++]];
+        b.classList.add('flash');
+        later(() => {
+          b.classList.remove('flash');
+          later(flash, 200);
+        }, 500);
+      }
+      later(flash, 400);
+    }
+
+    function userTurn(path) {
+      $('cmsg').textContent = 'Теперь повтори последовательность!';
+      let step = 0;
+      blocks.forEach((b, i) => {
+        b.disabled = false;
+        b.onclick = () => {
+          if (b.disabled) return;
+          if (i === path[step]) {
+            b.classList.add('user-correct');
+            b.disabled = true;
+            step++;
+            if (step === path.length) {
+              blocks.forEach(x => x.disabled = true);
+              maxPassed = length;
+              length++;
+              later(() => length > 8 ? finish() : startRound(), 500);
+            } else {
+              later(() => b.classList.remove('user-correct'), 300);
+            }
+          } else {
+            b.classList.add('user-wrong');
+            blocks.forEach(x => x.disabled = true);
+            later(finish, 600);
+          }
+        };
+      });
+    }
+    startRound();
+  }
+
+  function runDigit() {
+    let length = 3, maxPassed = 0;
+
+    function finish(skipped = false) {
+      digitDetails = { maxLength: skipped ? null : maxPassed, skipped };
+      finalScores.digit = skipped ? null : clamp(Math.round(maxPassed * 12.5));
+      runStep('gonogo_intro');
+    }
+
+    function audioError() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      screen(
+        `${heading(4, 'АУДИО-ПАМЯТЬ')}
+         <p class="error-text">Не удалось воспроизвести цифры. Проверь звук или поддержку синтеза речи.</p>
+         <button class="btn" id="retry">Повторить с новым рядом</button>
+         <button class="btn secondary" id="skip">Пропустить</button>`
+      );
+      bind('retry', startRound);
+      bind('skip', () => finish(true));
+    }
+
+    function startRound() {
+      const series = Array.from({ length }, () => Math.floor(Math.random() * 9) + 1);
+      const expected = [...series].reverse().join('');
+      screen(
+        `${heading(4, 'АУДИО-ПАМЯТЬ')}
+         <p>Слушай и запоминай (цифр: ${length})...</p>
+         <div class="digit-display">🎧 Воспроизведение...</div>
+         <button class="btn secondary" id="no-audio">Не слышу звук</button>`
+      );
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        return audioError();
+      }
+      const e = epoch;
+      let settled = false;
+      const synth = window.speechSynthesis;
+      const voices = synth.getVoices();
+      const russian = voices.find(v => v.lang.toLowerCase().startsWith('ru'));
+      const msg = new SpeechSynthesisUtterance(series.join(', '));
+      msg.lang = 'ru-RU';
+      if (russian) msg.voice = russian;
+      msg.rate = .85;
+
+      function fail() {
+        if (settled || e !== epoch) return;
+        settled = true;
+        audioError();
+      }
+      bind('no-audio', fail);
+      msg.onerror = fail;
+      msg.onend = () => {
+        if (settled || e !== epoch) return;
+        settled = true;
+        later(() => showInput(expected), 500);
+      };
+      later(fail, 4000 + length * 1800);
+      try { synth.speak(msg); } catch { fail(); }
+    }
+
+    function showInput(expected) {
+      screen(
+        `${heading(4, 'Введи наоборот')}
+         <p>Введи услышанные цифры в обратном порядке:</p>
+         <form id="digit-form">
+           <input type="text" inputmode="numeric" autocomplete="off" id="d-in" class="digit-input" placeholder="Цифры сюда" required>
+           <br><button class="btn">Проверить</button>
+         </form>
+         <button class="btn secondary" id="no-audio">Не слышал цифры</button>`
+      );
+      bind('no-audio', audioError);
+      $('digit-form').onsubmit = e => {
+        e.preventDefault();
+        const v = $('d-in').value.replace(/\s/g, '');
+        if (!/^\d+$/.test(v)) return;
+        if (v === expected) {
+          maxPassed = length;
+          length++;
+          if (length > 8) finish();
+          else startRound();
+        } else finish();
+      };
+      $('d-in').focus();
+    }
+    startRound();
+  }
+
+  function runGoNoGo() {
+    screen(
+      `${heading(5, 'ИМПУЛЬС')}
+       <p id="g-progress">Приготовься...</p>
+       <div class="gonogo-zone"><div class="gonogo-circle" id="g-c"></div></div>
+       <button class="btn" id="g-b" disabled>КЛИК!</button>`
+    );
+    const circle = $('g-c'), btn = $('g-b');
+    const rounds = shuffle([...Array(13).fill('green'), ...Array(7).fill('red')]);
+    let curr = 0, hits = 0, errors = 0, misses = 0, active = false, responded = false;
+
+    btn.onclick = () => {
+      if (!active || responded) return;
+      responded = true;
+      if (rounds[curr] === 'green') hits++;
+      else errors++;
+      btn.disabled = true;
+    };
+
+    function showRound() {
+      if (curr >= rounds.length) {
+        const accuracy = clamp(Math.round((hits - errors) / 13 * 100));
+        Object.assign(gonogoDetails, { hits, errors, misses, accuracy, greenTotal: 13, redTotal: 7 });
+        finalScores.gonogo = accuracy;
+        return runStep('deadline_intro');
+      }
+      const isGreen = rounds[curr] === 'green';
+      $('g-progress').textContent = `Раунд ${curr + 1} / 20`;
+      circle.style.background = circle.style.color = isGreen ? '#22c55e' : '#ef4444';
+      circle.style.visibility = 'visible';
+      active = true;
+      responded = false;
+      btn.disabled = false;
+      later(() => {
+        if (isGreen && !responded) misses++;
+        active = false;
+        circle.style.visibility = 'hidden';
+        btn.disabled = true;
+        curr++;
+        later(showRound, 400 + Math.random() * 400);
+      }, 500 + Math.random() * 1300);
+    }
+    later(showRound, 1000);
+  }
+
+  function runDeadline() {
+    const sentence1 = ['He', 'works', 'in', 'London'];
+    const sentence2 = ['She', 'drinks', 'hot', 'tea'];
+    let t1 = 0, limit = 0, errors1 = 0, errors2 = 0, startTime = 0, deadline = 0, finished = false;
+
+    function board(sentence) {
+      return `<div class="slots-container" id="slots">${sentence.map(() => '<div class="slot"></div>').join('')}</div>
+              <div class="words-container" id="words">${shuffle(sentence).map(w => `<button class="word-btn" data-word="${w}">${w}</button>`).join('')}</div>`;
+    }
+
+    function startRound1() {
+      screen(`${heading(6, 'ДАВЛЕНИЕ')}<p>Собери предложение из слов:</p>${board(sentence1)}`);
+      wireWords(sentence1, 1);
+      startTime = now();
+    }
+
+    function showDeadlineIntro() {
+      screen(
+        `${heading(6, 'ДАВЛЕНИЕ')}
+         <div class="pressure-icon">⏱️</div>
+         <p>Ты успешно справился с первым заданием.</p>
+         <div class="pressure-warning">ВРЕМЯ СОКРАЩЕНО НА 50%</div>
+         <p>Теперь тебе предстоит собрать новое предложение, но времени будет в два раза меньше.</p>
+         <p>Обратный отсчёт начнётся сразу после нажатия кнопки.</p>
+         <button class="btn" id="deadline-next">ДАЛЕЕ →</button>`
+      );
+      bind('deadline-next', startRound2);
+    }
+
+    function startRound2() {
+      limit = Math.max(1, Math.ceil(t1));
+      errors2 = 0;
+      screen(
+        `${heading(6, 'ДАВЛЕНИЕ')}<p>Собери предложение до истечения времени!</p>
+         <div class="neon-timer" id="timer">${limit.toFixed(1)}</div>
+         ${board(sentence2)}`
+      );
+      wireWords(sentence2, 2);
+      startTime = now();
+      deadline = startTime + limit * 1000;
+      tick();
+    }
+
+    function tick() {
+      if (finished) return;
+      const remaining = Math.max(0, deadline - now());
+      const timerEl = $('timer');
+      if (timerEl) timerEl.textContent = (Math.ceil(remaining / 100) / 10).toFixed(1);
+      if (remaining <= 0) { endDeadline(false); return; }
+      later(tick, 40);
+    }
+
+    function wireWords(sentence, round) {
+      const slots = [...win.querySelectorAll('.slot')];
+      let index = 0;
+      win.querySelectorAll('.word-btn').forEach(b => b.onclick = () => {
+        if (b.disabled || finished) return;
+        if (round === 2 && now() >= deadline) { endDeadline(false); return; }
+        if (b.dataset.word === sentence[index]) {
+          slots[index++].textContent = b.dataset.word;
+          b.disabled = true;
+          b.classList.add('used');
+          if (index === sentence.length) {
+            if (round === 1) {
+              t1 = (now() - startTime) / 1000;
+              showDeadlineIntro();
+            } else endDeadline(true);
+          }
+        } else {
+          if (round === 1) errors1++;
+          else errors2++;
+          b.classList.add('wrong');
+          later(() => b.classList.remove('wrong'), 500);
+        }
+      });
+    }
+
+    function endDeadline(success) {
+      if (finished) return;
+      finished = true;
+      const t2 = success ? (now() - startTime) / 1000 : limit;
+      deadlineDetails = { t1, t2, limit, errors1, errors: errors2, success };
+      finalScores.deadline = success
+        ? Math.max(50, 100 - errors2 * 10)
+        : Math.max(10, 40 - errors2 * 5);
+      runStep('chrono_intro');
+    }
+
+    startRound1();
+  }
+
+  function runChrono() {
+    screen(
+      `${heading(7, 'БИО-РИТМ')}
+       <p>Выбери вариант, который лучше всего описывает твой режим дня.</p>
+       <form id="chrono-form">
+         <div class="survey-options">
+           <label class="survey-label"><input required type="radio" name="chr" value="evening">Тяжело встаю по утрам, пик энергии ближе к вечеру</label>
+           <label class="survey-label"><input required type="radio" name="chr" value="morning">Легко встаю рано утром, продуктивен в первой половине дня</label>
+           <label class="survey-label"><input required type="radio" name="chr" value="even">Моя активность распределена ровно в течение дня</label>
+         </div>
+         <button class="btn">Завершить</button>
+       </form>`
+    );
+    $('chrono-form').onsubmit = e => {
+      e.preventDefault();
+      chronoChoice = win.querySelector('input[name="chr"]:checked').value;
+      screen('<h1>Обработка...</h1><div class="scan-animation"></div><p>Генерируем Нейропаспорт</p>');
+      later(renderNeuroPassport, 1200);
+    };
+  }
+
+  function grade(v) {
+    if (v === null) return '—';
+    return v >= 90 ? 'S' : v >= 80 ? 'A' : v >= 70 ? 'B' : v >= 50 ? 'C' : 'D';
+  }
+  function levelColor(l) {
+    return ({ S: '#22c55e', A: '#38bdf8', B: '#eab308', C: '#f97316', D: '#ef4444', '—': '#94a3b8' })[l];
+  }
+  function getDeadlineLevel() {
+    return deadlineDetails.success
+      ? (deadlineDetails.errors === 0 ? 'S' : deadlineDetails.errors === 1 ? 'A' : 'B')
+      : (deadlineDetails.errors <= 2 ? 'C' : 'D');
+  }
+
+  const axes = [
+    { key: 'schulte', name: 'Фокус', icon: '🎯' },
+    { key: 'stroop', name: 'Переключение', icon: '⚡' },
+    { key: 'corsi', name: 'Порядок', icon: '📸' },
+    { key: 'digit', name: 'Аудио-память', icon: '🎧' },
+    { key: 'gonogo', name: 'Импульс', icon: '🛑' }
+  ];
+
+  const chronoText = { morning: 'Утренний тип', evening: 'Вечерний тип', even: 'Равномерная активность' };
+
+  function radarSvg() {
+    const cx = 270, cy = 228, r = 132, outer = 158, n = axes.length;
+    const pos = (i, rr) => {
+      const a = i * 2 * Math.PI / n - Math.PI / 2;
+      return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
+    };
+    const pointsStr = rr => axes.map((_, i) => pos(i, rr).map(v => v.toFixed(1)).join(',')).join(' ');
+
+    const vals = axes.map(a => finalScores[a.key] === null ? 0 : finalScores[a.key]);
+    const dataPoints = vals.map((v, i) => pos(i, r * v / 100));
+    const dataPolygon = dataPoints.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+
+    let out = `<svg class="radar" viewBox="0 0 540 460" role="img" aria-label="Диаграмма результатов пяти когнитивных заданий">
+      <defs>
+        <radialGradient id="radarBgGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+          <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.08"/>
+          <stop offset="100%" stop-color="#0B1120" stop-opacity="0"/>
+        </radialGradient>
+
+        <linearGradient id="radarPolyFill" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.62"/>
+          <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.42"/>
+          <stop offset="100%" stop-color="#0284c7" stop-opacity="0.55"/>
+        </linearGradient>
+
+        <linearGradient id="radarPolyStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e0f2fe"/>
+          <stop offset="50%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#0ea5e9"/>
+        </linearGradient>
+
+        <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.32"/>
+        </linearGradient>
+
+        <clipPath id="radarClipCircle">
+          <circle cx="${cx}" cy="${cy}" r="${r + 16}"/>
+        </clipPath>
+      </defs>
+
+      <circle cx="${cx}" cy="${cy}" r="185" fill="url(#radarBgGlow)"/>
+
+      <g class="radar-grid">
+        ${[0.2, 0.4, 0.6, 0.8, 1].map((f, idx) => `
+          <polygon points="${pointsStr(r * f)}"
+                   fill="${idx % 2 === 0 ? 'rgba(56,189,248,0.04)' : 'rgba(56,189,248,0.08)'}"
+                   stroke="rgba(56,189,248,${f === 1 ? 0.55 : 0.2})"
+                   stroke-width="${f === 1 ? 2 : 1}"/>
+        `).join('')}
+
+        ${axes.map((_, i) => {
+          const [x, y] = pos(i, r);
+          return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(125,211,252,0.28)" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+        }).join('')}
+
+        ${[20, 40, 60, 80, 100].map(p => {
+          const y = cy - (r * p / 100);
+          return `<text x="${cx + 6}" y="${y + 4}" fill="rgba(148,163,184,0.7)" font-size="9">${p}</text>`;
+        }).join('')}
+      </g>
+
+      <g clip-path="url(#radarClipCircle)">
+        <g class="radar-sweep">
+          <path d="M ${cx},${cy} L ${cx + r + 16},${cy - 42} A ${r + 16},${r + 16} 0 0,1 ${cx + r + 16},${cy + 42} Z"
+                fill="url(#sweepGrad)"/>
+        </g>
+      </g>
+
+      <g class="radar-ring-outer">
+        <circle cx="${cx}" cy="${cy}" r="${outer}" fill="none" stroke="rgba(56,189,248,0.28)" stroke-width="1.2"/>
+      </g>
+
+      <g class="radar-data-group">
+        <polygon points="${dataPolygon}"
+                 fill="url(#radarPolyFill)"
+                 stroke="url(#radarPolyStroke)"
+                 stroke-width="2.6"
+                 stroke-linejoin="round"
+                 style="filter: drop-shadow(0 0 8px rgba(56,189,248,0.55));"/>
+      </g>
+
+      ${vals.map((v, i) => {
+        const [px, py] = dataPoints[i];
+        return `
+          <g class="radar-point" style="--i:${i}">
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7.5" fill="rgba(56,189,248,0.32)"/>
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="#7dd3fc" stroke="#0B1120" stroke-width="1.2"/>
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="1.6" fill="#ffffff"/>
+          </g>`;
+      }).join('')}
+
+      ${axes.map((a, i) => {
+        const v = finalScores[a.key];
+        const g = grade(v);
+        const [x, y] = pos(i, outer);
+        const [lx, ly] = pos(i, outer + 26);
+        const anchor = i === 0 ? 'middle' : (i === 1 || i === 2 ? 'start' : 'end');
+        const labelX = i === 0 ? lx : i === 1 || i === 2 ? Math.min(lx, 452) : Math.max(lx, 58);
+        const labelY = i === 0 ? ly - 2 : (i === 2 || i === 3 ? ly + 6 : ly + 2);
+        const col = levelColor(g);
+        return `
+          <g class="radar-badge" style="--i:${i}">
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="#0B1120" stroke="${col}" stroke-width="2.2"/>
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="${col}" fill-opacity="0.14"/>
+            <text x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}" fill="${col}" font-size="13" font-weight="900" text-anchor="middle">${g}</text>
+          </g>
+          <text class="radar-label" x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${anchor}" fill="#e2e8f0" font-size="12" font-weight="700">${a.name}</text>`;
+      }).join('')}
+    </svg>`;
+
+    return out;
+  }
+
+  function renderCombinedProfile() {
+    const el = document.getElementById('combined-profile');
+    if (!el) return;
+
+    const p = window.NEURO_RESULTS.personality;
+    const l = window.NEURO_RESULTS.language;
+
+    const sorted = axes.filter(a => finalScores[a.key] !== null).sort((a, b) => finalScores[a.key] - finalScores[b.key]);
+    const strong = sorted.length ? sorted[sorted.length - 1].name : '—';
+    const weak = sorted.length ? sorted[0].name : '—';
+
+    el.innerHTML = `
+      <div class="cp-card cp-violet">
+        <div class="cp-label">Личность</div>
+        <div class="cp-value">${p ? p.titleRu : '—'}</div>
+        <div class="cp-sub">${p ? p.titleEn : ''}</div>
+      </div>
+      <div class="cp-card cp-red">
+        <div class="cp-label">Язык</div>
+        <div class="cp-value">${l ? l.level : '—'}</div>
+        <div class="cp-sub">${l ? `${l.correct} верных / ${l.wrong} неверных` : ''}</div>
+      </div>
+      <div class="cp-card cp-blue">
+        <div class="cp-label">Когнитивные</div>
+        <div class="cp-value">${strong}</div>
+        <div class="cp-sub">Зона роста: ${weak}</div>
+      </div>
+    `;
+  }
+
+  function renderNeuroPassport() {
+    const d = getDeadlineLevel(), color = levelColor(d);
+
+    const gradesMap = {};
+    axes.forEach(a => { gradesMap[a.name] = grade(finalScores[a.key]); });
+    gradesMap['Давление'] = d;
+    gradesMap['Био-ритм'] = chronoText[chronoChoice] || '—';
+
+    window.NEURO_RESULTS.cognitive = {
+      scores: { ...finalScores },
+      grades: gradesMap,
+      deadlineGrade: d
+    };
+
+    setGlobalProgress(['done', 'done', 'done']);
+
+    screen(
+      `<div class="final-layout">
+         <div class="final-completion-banner">
+           <div class="fcb-dots"><span class="v"></span><span class="r"></span><span class="b"></span></div>
+           <div class="fcb-title">Исследование NEURO LAB завершено</div>
+           <div class="fcb-sub">Три этапа пройдены — общий профиль сформирован</div>
+         </div>
+         <h1>РЕЗУЛЬТАТЫ ТЕСТА</h1>
+         <div class="arrow-down">⬇</div>
+         <div class="chart-wrapper">
+           <div class="pressure-badge">
+             <div>
+               <div class="pressure-title">Давление</div>
+               <div class="pressure-time">${deadlineDetails.success ? deadlineDetails.t2.toFixed(1) + ' с' : 'Не успел'}</div>
+             </div>
+             <div class="pressure-grade" style="color:${color};text-shadow:0 0 10px ${color}">${d}</div>
+           </div>
+           ${radarSvg()}
+         </div>
+         <div id="combined-profile" class="combined-profile"></div>
+         <div id="science-report" class="report-container"></div>
+<button class="btn" id="neuro-send-btn">Отправить результаты</button>
+         <div id="neuro-send-status" class="send-status"></div>
+         <button class="btn secondary" id="again">Пройти заново</button>
+       </div>`
+    );
+
+    generateDeepAnalysis();
+    renderCombinedProfile();
+
+    document.getElementById('neuro-send-btn').addEventListener('click', function() {
+      const btn = this;
+      const statusEl = document.getElementById('neuro-send-status');
+      const r = window.NEURO_RESULTS;
+
+      btn.disabled = true;
+      statusEl.className = 'send-status';
+      statusEl.textContent = 'Отправка результатов...';
+
+      const p = r.personality || {};
+      const c = r.cognitive || {};
+      const l = r.language || {};
+
+      const traitsStr = p.traits
+        ? `Энергия: ${p.traits.E}, Теплота: ${p.traits.A}, Порядок: ${p.traits.C}, Чувствительность: ${p.traits.N}, Любознательность: ${p.traits.O}`
+        : '—';
+
+      const cogScoresStr = c.scores
+        ? `Фокус: ${c.scores.schulte}, Переключение: ${c.scores.stroop}, Порядок: ${c.scores.corsi}, Аудио-память: ${c.scores.digit}, Импульс: ${c.scores.gonogo}`
+        : '—';
+
+      const cogGradesStr = c.grades
+        ? Object.entries(c.grades).map(([k, v]) => `${k}: ${v}`).join(', ')
+        : '—';
+
+      const payload = {
+        _subject: `Neuro Lab — Результаты (${r.name})`,
+        "Имя ученика": r.name,
+        "Архетип личности": p.titleEn ? `${p.titleEn} / ${p.titleRu}` : '—',
+        "Баллы личности (из 30)": traitsStr,
+        "Когнитивные баллы (из 100)": cogScoresStr,
+        "Когнитивные оценки": cogGradesStr,
+        "Оценка Давления": c.deadlineGrade || '—',
+        "Языковой уровень": l.level || '—',
+        "Языковой тест (правильно / неправильно)": `${l.correct ?? 0} / ${l.wrong ?? 0}`,
+        "Дата и время": new Date().toLocaleString('ru-RU')
+      };
+
+      fetch('https://formsubmit.co/ajax/vn-24022003@inbox.ru', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success === 'true' || data.success === true) {
+          statusEl.textContent = '✅ Результаты успешно отправлены!';
+          statusEl.className = 'send-status success';
+        } else {
+          statusEl.textContent = '⚠️ Не удалось подтвердить отправку. Попробуйте ещё раз.';
+          btn.disabled = false;
+        }
+      })
+      .catch(() => {
+        statusEl.textContent = '⚠️ Ошибка сети при отправке. Попробуйте ещё раз.';
+        btn.disabled = false;
+      });
+    });
+
+    bind('again', () => window.location.reload());
+  }
+
+  function detail(name, level, metric) {
+    return `<div class="test-detail" style="border-left-color:${levelColor(level)}">
+      <div class="test-detail-head">
+        <span class="test-detail-name">${name}</span>
+        <span class="test-detail-level" style="color:${levelColor(level)}">${level}</span>
+      </div>
+      <div class="test-detail-metric">${metric}</div>
+    </div>`;
+  }
+
+  function generateDeepAnalysis() {
+    const sorted = axes.filter(a => finalScores[a.key] !== null).sort((a, b) => finalScores[a.key] - finalScores[b.key]);
+    const weak = sorted[0], strong = sorted[sorted.length - 1];
+    const equal = finalScores[strong.key] === finalScores[weak.key];
+
+    const details = [
+      detail('🎯 Фокус', grade(finalScores.schulte), `Время: ${schulteDetails.time.toFixed(1)} с · Ошибок: ${schulteDetails.errors} · С штрафом: ${schulteDetails.finalSec.toFixed(1)} с`),
+      detail('⚡ Переключение', grade(finalScores.stroop), `Среднее время правильного ответа: ${stroopDetails.avgTime === null ? '—' : stroopDetails.avgTime + ' мс'} · Ошибок: ${stroopDetails.errors}/20`),
+      detail('📸 Порядок', grade(finalScores.corsi), `Максимальная пройденная цепочка: ${corsiDetails.maxLength || 'ни одной (начальная длина — 3)'}`),
+      detail('🎧 Аудио-память', grade(finalScores.digit), digitDetails.skipped ? 'Задание пропущено' : `Максимальная пройденная цепочка: ${digitDetails.maxLength || 'ни одной (начальная длина — 3)'}`),
+      detail('🛑 Импульс', grade(finalScores.gonogo), `Попаданий: ${gonogoDetails.hits}/13 · Ложных: ${gonogoDetails.errors}/7 · Пропусков: ${gonogoDetails.misses} · Игровой балл: ${gonogoDetails.accuracy}/100`),
+      detail('⏱️ Давление', getDeadlineLevel(), `1-й раунд: ${deadlineDetails.t1.toFixed(1)} с · Ошибок: ${deadlineDetails.errors1}<br>2-й раунд: ${deadlineDetails.t2.toFixed(1)} с · Ошибок: ${deadlineDetails.errors} · ${deadlineDetails.success ? 'Успел' : 'Не успел'}<br>Фактический лимит: ${deadlineDetails.limit.toFixed(1)} с`),
+      detail('🧬 Био-ритм', '—', `${chronoText[chronoChoice]} · Самооценка, без ранга`)
+    ];
+
+    $('science-report').innerHTML = `
+      ${equal
+        ? '<div class="advice-card detail-card"><div class="advice-title detail-title">■ Равные результаты</div><div class="advice-text">По игровой шкале задания получили одинаковые баллы.</div></div>'
+        : `<div class="advice-card strong-card">
+             <div class="advice-title strong-title">■ ЗОНА РЕСУРСА: ${strong.name.toUpperCase()} (${finalScores[strong.key]}/100)</div>
+             <div class="advice-text">Самый высокий игровой балл в этой серии заданий.</div>
+           </div>
+           <div class="advice-card weak-card">
+             <div class="advice-title weak-title">■ ЗОНА РАЗВИТИЯ: ${weak.name.toUpperCase()} (${finalScores[weak.key]}/100)</div>
+             <div class="advice-text">Самый низкий игровой балл в этой серии заданий.</div>
+           </div>`}
+      <div class="advice-card detail-card">
+        <div class="advice-title detail-title">■ ДЕТАЛЬНЫЙ РАЗБОР</div>
+        ${details.join('')}
+      </div>
+    `;
+  }
+
+  reset();
+})();
+</script>
+</body>
+</html>
